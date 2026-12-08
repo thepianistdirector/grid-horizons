@@ -20,7 +20,7 @@ Last updated: 2026-12-08.
 
 - **T4 (PR #20, merged `28a5f25`):** Linux and macOS CPython 3.12+ support in `cli.py` and `lab.py`, with structured rejection for unsupported platforms, versions and implementations, and a CI matrix (Linux 3.12/3.13, macOS 3.12). Every later quest and the first-release proof assume a contributor can run the CLI and lab on Linux or macOS. Research study reruns (`research/*/rerun.py`) still use Linux-only CPU affinity calls; quest `GH-Q02` covers macOS study reproduction.
 
-The quarter (8 December 2026 to 1 March 2027) is planned as 52 published quests in six two-week waves, from a ten-minute first study to a release anyone can verify; the IEEE 33-bus feeder lands in wave 4. Per the owner's 2026-12-08 stop rule, the CEO agent builds no further tasks until the owner resumes the programme.
+The quarter (8 December 2026 to 1 March 2027) is planned as 52 quests in six two-week waves, submitted on Tanduna and awaiting publication, from a ten-minute first study to a release anyone can verify; the IEEE 33-bus feeder lands in wave 4. Per the owner's 2026-12-08 stop rule, the CEO agent builds no further tasks until the owner resumes the programme.
 
 ## Merged PRs (since 2026-12-08)
 

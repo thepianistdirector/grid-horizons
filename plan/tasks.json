@@ -180,12 +180,12 @@
           "outcome": "Results on the example feeder and the IEEE 33-bus feeder are checked against independent open-source engines, with every gap published in one shared format and every tolerance justified.",
           "quests": [
             "GH-Q35 · Pin a hash-locked optional environment for engine cross-checks (size S)",
-            "GH-Q36 · Add an optional OpenDSS cross-check for radial scenarios (size M)",
             "GH-Q37 · Document sign and angle conventions for every engine (size S)",
+            "GH-Q60 · Define one report format shared by every cross-check tool (size S)",
+            "GH-Q36 · Add an optional OpenDSS cross-check for radial scenarios (size M)",
             "GH-Q38 · Write a tolerance policy and keep tools in agreement with it (size S)",
             "GH-Q39 · Run engine cross-checks in an optional CI workflow (size S)",
             "GH-Q40 · Publish cross-check evidence for the example and IEEE 33-bus feeders (size M)",
-            "GH-Q60 · Define one report format shared by every cross-check tool (size S)",
             "GH-Q61 · Explain the cross-check results in plain words (size S)"
           ]
         },
@@ -194,22 +194,22 @@
           "outcome": "Feeders up to 150 buses run with a measured time budget, the 69-bus and SimBench cases are admitted or clearly blocked, and a release candidate can be verified with one command.",
           "quests": [
             "GH-Q41 · Allow feeders up to 150 buses under schema v3 (size M)",
-            "GH-Q42 · Benchmark solve time on 13, 33, 69 and 150-bus feeders (size S)",
             "GH-Q43 · Add the IEEE 69-bus scenario, or a labelled stand-in, per its rights decision (size M)",
             "GH-Q44 · Decide the rights state of one SimBench low-voltage network (size M)",
             "GH-Q45 · Generate original large feeders for stress tests (size S)",
+            "GH-Q42 · Benchmark solve time on 13, 33, 69 and 150-bus feeders (size S)",
             "GH-Q46 · Verify a whole release with one command (size M)",
-            "GH-Q47 · Write a plain-language changelog for the quarter (size S)",
             "GH-Q48 · Write a release checklist (size S)",
             "GH-Q49 · Prove the release build is byte-identical on Linux and macOS (size M)",
-            "GH-Q50 · Write a plain-language page of known limitations (size S)"
+            "GH-Q50 · Write a plain-language page of known limitations (size S)",
+            "GH-Q47 · Write a plain-language changelog for the quarter (size S)"
           ]
         }
       ],
       "quarters": [
         "**Quarter 1 (December to February): real networks, checked twice.** By March you can run a standard public research network, see it match its published results and see two other simulators agree with it. Today you can only run a made-up network.",
         "**Quarter 2 (March to May): physics that matches real equipment.** By June you can model transformers that heat up under load, run a week or a whole season instead of one day, and use larger networks such as the 123-bus research feeder. Today a study is one day long and transformers are not modelled.",
-        "**Quarter 3 (June to August): try to break your plan before you trust it.** By September you can test a battery or voltage plan against hundreds of unseen weather and demand days and against single line failures, with test days locked away so nobody can tune on them. Today a plan is tested only on the day it was designed for.",
+        "**Quarter 3 (June to August): try to break your plan before you trust it.** By September you can test a battery or voltage plan against hundreds of unseen weather and demand days and against single line failures, with test days locked away so nobody can tune on them. Today the published robustness study checks chosen plans on 48 held-out operating cases, with no line-failure tests.",
         "**Quarter 4 (September to November): find the best plans fairly.** By December you can let several search methods hunt for the best plans with exactly the same effort each, see the trade-off between losses and peak demand with no failing plan on it, and attach one offline report and archive to a paper or a course."
       ],
       "year3": "Grid Horizons is the open lab that university courses on electricity distribution use for assignments, and that journals accept as the reproducible supplement to a paper. It covers unbalanced three-phase networks, heat pumps and electric-car fleets as flexible demand, and maps of how much solar each street can take. A community-maintained library holds dozens of public networks with cleared rights, each checked against independent simulators. A study archive is a citable object that a reviewer re-runs in a minute on any laptop.",
