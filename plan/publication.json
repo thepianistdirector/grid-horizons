@@ -118,7 +118,7 @@
     "accessInstructions": [
       "Download the exact RC4 complete ZIP or zipapp from the release page; follow README.md. All 14 anonymous downloads matched approved hashes and the downloaded app passed 22 clean-environment checks on the same Linux host."
     ],
-    "approval": "Lucas approved exact RC4 prerelease and prepared Tanduna plan on 2026-09-08. GitHub publication verified. As of 2026-09-08, Tanduna connection and actual platform governance/readback remained required. On 2026-12-08 the Tanduna MCP connection worked: the Tanduna project page carried the vision and M1-M6 roadmap, and all ten contributor quests (GH-Q01 through GH-Q10) were published as READY tasks. Native readback of the RC4 plan itself remains unverified; no further permission for the approved scope is requested.",
+    "approval": "Lucas approved exact RC4 prerelease and prepared Tanduna plan on 2026-09-08. GitHub publication verified. As of 2026-09-08, Tanduna connection and actual platform governance/readback remained required. On 2026-12-08 the Tanduna MCP connection worked: the Tanduna project page carried the vision and M1-M6 roadmap, and all ten contributor quests (GH-Q01 through GH-Q10) were loaded as unpublished task drafts awaiting a published task plan. Native readback of the RC4 plan itself remains unverified; no further permission for the approved scope is requested.",
     "nativeTaskIds": {},
     "nativeWaveIds": {}
   },

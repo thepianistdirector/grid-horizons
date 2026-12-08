@@ -8,7 +8,7 @@ Last updated: 2026-12-08.
 - **Automated checks baseline:** 77 runtime and governance unit tests (`tests/`), 34 plan validator regression tests (`tools/test_validate_plan.py`), `tools/validate_plan.py` (255 tasks across 31 waves), and `tools/render_plan.py --check`.
 - **12-month direction (2026-12-08):** Make Grid Horizons the open, zero-dependency, auditable standard for reproducible distribution-grid studies across Linux & macOS (Python 3.12+), public IEEE/SimBench feeders cross-validated against `pandapower`/OpenDSS, transformer/thermal/uncertainty physics, and matched-budget policy search with held-out Pareto frontiers. See [ROADMAP.md](ROADMAP.md) and [AGENTS.md](AGENTS.md).
 - **Tracking issue:** [#6](https://github.com/thepianistdirector/grid-horizons/issues/6).
-- **Tanduna (2026-12-08):** the [project page](https://tanduna.com/projects/grid-horizons) carries the same vision, roadmap and contribution rules, and all 10 quests (`GH-Q01`–`GH-Q10`) are published there as READY tasks matching `tanduna/quests.json` and GitHub issues #10–#19.
+- **Tanduna (2026-12-08):** the [project page](https://tanduna.com/projects/grid-horizons) carries the same vision, roadmap and contribution rules, and all 10 quests (`GH-Q01`–`GH-Q10`) are loaded there as unpublished task drafts (task status READY, publication state DRAFT) matching `tanduna/quests.json` and GitHub issues #10–#19. Contributors can claim them on Tanduna once the owner publishes their task plan; until then they pick quests from GitHub issues #10–#19.
 
 ## Launch readiness (Q1 · Milestone M1)
 
