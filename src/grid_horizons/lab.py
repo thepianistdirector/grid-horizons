@@ -115,7 +115,7 @@ def main(argv):
     sub.add_parser('identity')
     a=p.parse_args(argv)
     try:
-        if sys.platform!='linux' or sys.implementation.name!='cpython' or sys.version_info[:2]!=(3,12): raise ValueError('supported environment: Linux CPython 3.12')
+        if sys.platform not in ('linux','darwin') or sys.implementation.name!='cpython' or sys.version_info[:2]<(3,12): raise ValueError('supported environment: Linux or macOS CPython 3.12+')
         if a.command=='identity': result=identity()
         elif a.command=='example':
             s=ac.validate(ac.example(seed=a.seed,steps=a.steps));write(a.output,s);result=dict(state='EXAMPLE_WRITTEN',path=str(a.output))

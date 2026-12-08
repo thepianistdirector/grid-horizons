@@ -9,7 +9,7 @@ Before starting, read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [AGENTS.
 
 ## Local development and checks
 
-Grid Horizons has zero third-party runtime dependencies. The CLI currently requires **Linux with CPython 3.12** (Linux + macOS CPython 3.12+ support is Milestone M2 in [ROADMAP.md](ROADMAP.md)):
+Grid Horizons has zero third-party runtime dependencies and runs on **Linux and macOS with CPython 3.12+** (historical `v1.0.0rc4` packaged verification used Linux CPython 3.12.14):
 
 ```sh
 PYTHONPATH=src python3 -m unittest discover -s tests -v

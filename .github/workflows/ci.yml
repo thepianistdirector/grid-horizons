@@ -11,16 +11,34 @@ permissions:
 
 jobs:
   verify:
-    name: Verify (Linux · Python 3.12)
-    runs-on: ubuntu-latest
+    name: Verify (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.12"
+            label: "Linux · Python 3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+            label: "Linux · Python 3.13"
+          - os: macos-latest
+            python-version: "3.12"
+            label: "macOS · Python 3.12"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
+
+      - name: Smoke-check CLI and lab identity
+        run: |
+          python3 grid-horizons.py identity
+          python3 grid-horizons.py lab identity
 
       - name: Run runtime and governance unit tests
         env:

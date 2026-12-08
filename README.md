@@ -13,7 +13,7 @@ Distribution-grid decarbonization research is trapped between opaque, expensive 
 
 ### From a source checkout
 
-No pip packages, accounts, credentials, internet, or containers required (currently Linux x86_64 CPython 3.12; macOS and CPython 3.12+ support is up next in Q1):
+No pip packages, accounts, credentials, internet, or containers required (supported on **Linux and macOS with CPython 3.12+**; historical `v1.0.0rc4` packaged verification used Linux CPython 3.12.14):
 
 ```sh
 python3 grid-horizons.py lab example --output canopy.json
