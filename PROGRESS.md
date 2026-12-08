@@ -8,6 +8,7 @@ Last updated: 2026-12-08.
 - **Automated checks baseline:** 77 runtime and governance unit tests (`tests/`), 34 plan validator regression tests (`tools/test_validate_plan.py`), `tools/validate_plan.py` (255 tasks across 31 waves), and `tools/render_plan.py --check`.
 - **12-month direction (2026-12-08):** Make Grid Horizons the open, zero-dependency, auditable standard for reproducible distribution-grid studies across Linux & macOS (Python 3.12+), public IEEE/SimBench feeders cross-validated against `pandapower`/OpenDSS, transformer/thermal/uncertainty physics, and matched-budget policy search with held-out Pareto frontiers. See [ROADMAP.md](ROADMAP.md) and [AGENTS.md](AGENTS.md).
 - **Tracking issue:** [#6](https://github.com/thepianistdirector/grid-horizons/issues/6).
+- **Tanduna (2026-12-08):** the [project page](https://tanduna.com/projects/grid-horizons) carries the same vision, roadmap and contribution rules, and all 10 quests (`GH-Q01`–`GH-Q10`) are published there as READY tasks matching `tanduna/quests.json` and GitHub issues #10–#19.
 
 ## Launch readiness (Q1 · Milestone M1)
 
@@ -17,7 +18,7 @@ Last updated: 2026-12-08.
 
 ## Initial foundation task (Q1 · Milestone M2)
 
-- **T4 (PR #20):** Linux and macOS CPython 3.12+ support in `cli.py` and `lab.py`, with structured rejection for unsupported platforms, versions and implementations, and a CI matrix (Linux 3.12/3.13, macOS 3.12). Every later quest and the first-release proof assume a contributor can run the CLI and lab on Linux or macOS. Research study reruns (`research/*/rerun.py`) still use Linux-only CPU affinity calls; quest `GH-Q02` covers macOS study reproduction.
+- **T4 (PR #20, merged `28a5f25`):** Linux and macOS CPython 3.12+ support in `cli.py` and `lab.py`, with structured rejection for unsupported platforms, versions and implementations, and a CI matrix (Linux 3.12/3.13, macOS 3.12). Every later quest and the first-release proof assume a contributor can run the CLI and lab on Linux or macOS. Research study reruns (`research/*/rerun.py`) still use Linux-only CPU affinity calls; quest `GH-Q02` covers macOS study reproduction.
 
 Per the owner's 2026-12-08 stop rule, no further tasks start until the owner resumes the programme. Next candidate: admit the canonical IEEE 33-bus radial feeder (Baran & Wu 1989) with literature provenance and independent nodal power-balance verification.
 
@@ -28,3 +29,4 @@ Per the owner's 2026-12-08 stop rule, no further tasks start until the owner res
 | [#7](https://github.com/thepianistdirector/grid-horizons/pull/7) | Strip LICENSE leading whitespace and add Linux Python 3.12 CI | `dd8f1bf` |
 | [#8](https://github.com/thepianistdirector/grid-horizons/pull/8) | 12-month vision, quarterly milestones, AGENTS.md and launch docs | `132ae56` |
 | [#9](https://github.com/thepianistdirector/grid-horizons/pull/9) | 10 scoped Tanduna contributor quests, validator and CI check | `a401f78` |
+| [#20](https://github.com/thepianistdirector/grid-horizons/pull/20) | Linux and macOS CPython 3.12+ support with a cross-platform CI matrix | `28a5f25` |

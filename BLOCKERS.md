@@ -2,12 +2,12 @@
 
 Items recorded here require owner (Lucas) action, credentials, external human participation, or a policy decision. Agents continue autonomous roadmap work on unblocked tasks.
 
-## 2026-12-08 — Publish roadmap and quests to tanduna.com
+## 2026-12-08 — Link the Tanduna tasks to the GitHub repository
 
 Task/PR: [Issue #6](https://github.com/thepianistdirector/grid-horizons/issues/6)   Branch: `main`
-Blocked on: The `tanduna.*` MCP tools are now available and `tanduna.projects.search` finds the public project `grid-horizons` (empty description). But `tanduna.projects.get` and `tanduna.tasks.list` return Cloudflare `Error 1102: Worker exceeded resource limits` (marked non-retryable, owner action required), so the story and task drafts cannot be written safely. Until then, `tanduna/quests.json` (10 validated quests, mirrored as GitHub issues #10–#19) is the ready-to-load source.
-Options: (a) Fix the Tanduna worker limit, then the CEO agent writes the roadmap story and the 10 task drafts via MCP / (b) Import `tanduna/quests.json` manually on tanduna.com.   Recommendation: (a)
-Evidence: MCP calls at 2026-12-08T14:17Z, ray ids `a66c64f0e8e3c803` and `a66c64f3def02031`.
+Blocked on: The project story and all 10 quests are published on tanduna.com (status READY), but each task's `repositoryId` is empty: the project has no linked repository there, and no MCP tool exposes one to this agent. Contributors still get the repo, base commit, allowed paths and test command in each task body.
+Options: (a) Lucas links `thepianistdirector/grid-horizons` to the Tanduna project, then the agent sets `repositoryId` on the 10 tasks / (b) Leave the tasks unlinked and rely on the task bodies.   Recommendation: (a)
+Evidence: `tanduna.tasks.create` results on 2026-12-08 (`repositoryId: null`); `tanduna.projects.get` shows no repository field.
 
 ## 2026-12-08 — External human first-use and qualified power-systems review for v1.0.0 sign-off
 
