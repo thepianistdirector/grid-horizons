@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "project": "grid-horizons",
+  "quarter": "Q1 · Dec 2026–Feb 2027",
+  "note": "Wave grouping for the quarter's quests, applied on Tanduna in one re-plan step once quest editing and re-plan are available. Quest IDs match ROADMAP.md.",
+  "waves": [
+    {
+      "name": "Wave 1 · Dec 8–21: A newcomer runs a first study in ten minutes",
+      "start": "2026-12-08",
+      "end": "2026-12-21",
+      "outcome": "A newcomer on Linux or macOS follows one page from download to an opened report, every input error says what to fix, and their first contribution has a clear path.",
+      "quests": [
+        "GH-Q11",
+        "GH-Q12",
+        "GH-Q13",
+        "GH-Q14",
+        "GH-Q15",
+        "GH-Q16",
+        "GH-Q51",
+        "GH-Q52",
+        "GH-Q53"
+      ]
+    },
+    {
+      "name": "Wave 2 · Dec 22–Jan 4: Every published result re-checks with one command",
+      "start": "2026-12-22",
+      "end": "2027-01-04",
+      "outcome": "Anyone runs one command and gets a pass or fail for each published study, and CI proves Linux and macOS produce the same results.",
+      "quests": [
+        "GH-Q17",
+        "GH-Q18",
+        "GH-Q19",
+        "GH-Q20",
+        "GH-Q21",
+        "GH-Q22",
+        "GH-Q54",
+        "GH-Q55"
+      ]
+    },
+    {
+      "name": "Wave 3 · Jan 5–18: Public feeders can be described honestly",
+      "start": "2027-01-05",
+      "end": "2027-01-18",
+      "outcome": "The lab accepts a feeder taken from a public source, records its citation and rights state, refuses data whose rights do not allow the use, and imports feeders from plain tables.",
+      "quests": [
+        "GH-Q23",
+        "GH-Q24",
+        "GH-Q25",
+        "GH-Q26",
+        "GH-Q27",
+        "GH-Q28",
+        "GH-Q56",
+        "GH-Q57",
+        "GH-Q62"
+      ]
+    },
+    {
+      "name": "Wave 4 · Jan 19–Feb 1: The IEEE 33-bus feeder runs end to end",
+      "start": "2027-01-19",
+      "end": "2027-02-01",
+      "outcome": "A user runs the IEEE 33-bus feeder (or a labelled stand-in plus a loader for their own copy), its base case matches the published numbers, and they can see how much solar it takes.",
+      "quests": [
+        "GH-Q29",
+        "GH-Q30",
+        "GH-Q31",
+        "GH-Q32",
+        "GH-Q33",
+        "GH-Q34",
+        "GH-Q58",
+        "GH-Q59"
+      ]
+    },
+    {
+      "name": "Wave 5 · Feb 2–15: Independent engines agree with the lab",
+      "start": "2027-02-02",
+      "end": "2027-02-15",
+      "outcome": "Results on the example feeder and the IEEE 33-bus feeder are checked against independent open-source engines, with every gap published in one shared format and every tolerance justified.",
+      "quests": [
+        "GH-Q35",
+        "GH-Q37",
+        "GH-Q60",
+        "GH-Q36",
+        "GH-Q38",
+        "GH-Q39",
+        "GH-Q40",
+        "GH-Q61"
+      ]
+    },
+    {
+      "name": "Wave 6 · Feb 16–Mar 1: Bigger feeders and a release anyone can verify",
+      "start": "2027-02-16",
+      "end": "2027-03-01",
+      "outcome": "Feeders up to 150 buses run with a measured time budget, the 69-bus and SimBench cases are admitted or clearly blocked, and a release candidate can be verified with one command.",
+      "quests": [
+        "GH-Q41",
+        "GH-Q43",
+        "GH-Q44",
+        "GH-Q45",
+        "GH-Q42",
+        "GH-Q46",
+        "GH-Q48",
+        "GH-Q49",
+        "GH-Q50",
+        "GH-Q47"
+      ]
+    }
+  ]
+}

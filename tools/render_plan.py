@@ -25,10 +25,24 @@ def render_tasks(plan):
                   '- Evidence: '+('; '.join(t['evidence']) or 'not yet recorded')+'.','']
     return '\n'.join(lines)
 
+def render_horizons(h):
+    """Plain-language roadmap: next 3 months (waves and quests), 12 months, 3 and 5 years."""
+    if not h:
+        return []
+    lines=['## In plain words','']+[p+'\n' for p in h['summary']]
+    lines+=['## Next 3 months','']+[p+'\n' for p in h['months']]
+    lines+=['### Waves and quests','',h['questsNote'],'']
+    for w in h['waves']:
+        lines+=[f"#### {w['name']}",'',w['outcome'],'']+[f"- {q}" for q in w['quests']]+['']
+    lines+=['## Next 12 months','']+[p+'\n' for p in h['quarters']]
+    lines+=['## In 3 years','',h['year3'],'','## In 5 years','',h['year5'],'']
+    return lines
+
 def render_roadmap(plan):
     scope=plan['scope']
     lines=['# Grid Horizons outcome roadmap','',
            'Generated from `plan/tasks.json`; regenerate with `python3 tools/render_plan.py`. Current delivery is the bounded v1.0 contract in docs/v1/CONTRACT.md; historical 0.1 and long-term contracts remain preserved.', '']
+    lines+=render_horizons(scope.get('horizons'))
     if scope.get('purpose'):
         lines+=['## Why Grid Horizons exists','',scope['purpose'],'']
     if scope.get('northStar12m'):

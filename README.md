@@ -1,13 +1,26 @@
 # Grid Horizons
 
-Distribution-grid decarbonization research is trapped between opaque, expensive proprietary simulators nobody can audit and fragile scripts whose "winning" battery or tap schedules silently break voltage limits or cannot be reproduced on another machine. **Grid Horizons** is an open, zero-dependency Python energy-system simulation laboratory built to make **auditable, byte-reproducible distribution-grid studies the standard**: run chronological AC feeder simulations with storage and voltage-regulating taps, enforce strict feasibility-before-ranking equations independently of the solver, explore results in an offline interactive HTML workbench, and share complete checksum-verified study archives anyone can replay with one command.
+![A paper-craft neighbourhood at dusk: a substation feeds a glowing branching line to houses with rooftop solar, a home battery and an electric car, while a laptop shows the same feeder as a diagram.](docs/assets/tanduna/cover.png)
 
-## Where we are and where we are going (12-month vision)
+Grid Horizons lets anyone test what rooftop solar, electric cars, heat pumps and home batteries will do to a neighbourhood's electricity network, on an ordinary laptop and for free, and get an answer that someone else can check exactly.
 
-- **Shipped today (`v1.0.0rc4`):** Published and verified zero-dependency AC 13-bus synthetic feeder laboratory, independent equation/energy/feasibility verifier, offline accessible HTML workbench, portable `study.zip` archives, sequential sensitivity campaigns, and three reproducible computational studies ([release downloads](https://github.com/thepianistdirector/grid-horizons/releases/tag/v1.0.0rc4) · [research studies](research/README.md)). External human/qualified domain review remains pending; current studies are computational evidence for declared synthetic models, not validated real-grid operation.
-- **12-month target:** Make Grid Horizons the open gold standard for distribution-grid storage, tap, and DER studies across **Linux and macOS (Python 3.12+)**—covering canonical public feeders (**IEEE 33/69/123-bus and SimBench LV/MV**), cross-validation against pinned reference engines (**pandapower / OpenDSS**), transformer loss and thermal models, multi-day uncertainty and N-1 contingency stress tests, and **matched-budget policy search with held-out Pareto frontiers** inside a single reproducible archive.
-- **Explicitly out of scope:** Live grid / SCADA control, proprietary utility topologies or customer data, electricity markets / commercial bidding optimization, and hosted web UIs with backends or user accounts.
-- **Key links:** [12-Month Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Delivery Status](STATUS.md) · [Model & Limitations](docs/v1/MODEL.md) · [Tanduna Project](https://tanduna.com/projects/grid-horizons).
+Before a street adds twenty heat pumps or a car park adds chargers, someone has to ask: will the wires overheat, or will the voltage at the far end of the street drop too low? Today that question is answered either with expensive closed software that students and independent researchers cannot inspect, or with homemade scripts whose "best" plan quietly breaks the network's safe limits. Grid Horizons simulates the network hour by hour, never calls a plan a winner if it breaks a limit, and packs every study into one file that anyone can re-run to get the same numbers.
+
+**Who it is for:** students and teachers of electrical engineering, researchers who want results a reviewer can re-run, and Python developers who want to help the energy transition with tested code. It is a research and teaching tool; it never controls a real network.
+
+## What works today, and what does not yet
+
+- **Works today (`v1.0.0rc4`):** a one-day simulation of a small made-up neighbourhood network with solar, a battery and an adjustable substation voltage setting; plans compared side by side, with every plan that breaks a limit shown as failing and never ranked; a second, independent calculation that re-checks every result; an offline report and a verifiable archive per study; three published studies ([release](https://github.com/thepianistdirector/grid-horizons/releases/tag/v1.0.0rc4) · [studies](research/README.md)); tests on Linux and macOS.
+- **Not yet:** real public test networks (IEEE 33/69-bus, SimBench), checks against other open simulators, transformer heating, runs longer than one day, stress tests, a fair automatic search for the best plans, and review by independent grid experts. Until that review, results describe the model, not a real street.
+
+## Roadmap at a glance
+
+- **Next 3 months (8 December 2026 to 1 March 2027):** month 1, an easy start and one-command re-checks of every published result; month 2, the first real public network (IEEE 33-bus) with its source and rights recorded, its published results matched and its solar limit shown; month 3, independent simulators agreeing with the lab, networks up to 150 buses and a release anyone can verify. These 52 quests are grouped in six two-week waves ([tanduna/quarter-plan.json](tanduna/quarter-plan.json)); their Tanduna plan is under review and will appear on the [Tanduna roadmap](https://tanduna.com/projects/grid-horizons/roadmap) once published.
+- **12 months:** Q1 real networks checked twice; Q2 transformers that heat up, week- and season-long runs and larger networks; Q3 stress tests against unseen weather, demand and line failures; Q4 a fair search for the best plans and a report you can attach to a paper.
+- **3 years:** the open lab that distribution-grid courses and journals rely on, with a community library of rights-cleared public networks.
+- **5 years:** anyone can ask "what happens to our street if every house adds a heat pump?" and get an answer they can re-check, and other simulators test themselves against Grid Horizons' open networks and agreed answers.
+
+Full detail, with every wave and quest: [ROADMAP.md](ROADMAP.md). Also: [Progress](PROGRESS.md) · [Delivery status](STATUS.md) · [Model and limitations](docs/v1/MODEL.md) · [Project images](docs/assets/tanduna/IMAGES.md).
 
 ## How to run
 
@@ -34,7 +47,7 @@ Use `python3 grid-horizons.py lab --help` for all commands, `--version` for the 
 
 Grid Horizons is built for electrical engineering researchers, students, and scientific Python developers—and welcomes contributors via **Tanduna** or **GitHub PRs**:
 
-- **Via scoped quests (GitHub & Tanduna):** Pick an open [GitHub `quest` issue](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (or [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)). The same quests are loaded on the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons) and become claimable there once their task plan is published. Every quest ladders directly up to our 12-month roadmap with explicit scope paths, acceptance criteria, and test commands.
+- **Via scoped quests (GitHub & Tanduna):** Pick an open [GitHub `quest` issue](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (or [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)). On the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons) you can claim the ten founding quests (GH-Q01 to GH-Q10, mirrored as those GitHub issues); the quarter's 52 quests (GH-Q11 to GH-Q62, listed by wave in [ROADMAP.md](ROADMAP.md)) open for claiming once their plan is published. Every quest has a goal, work instructions, allowed paths, acceptance criteria and a test command.
 - **Via GitHub PR:** Read [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [AGENTS.md](AGENTS.md), branch from `main`, write a failing test first, and open a PR.
 
 Run the verification suite:

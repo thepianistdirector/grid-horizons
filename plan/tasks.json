@@ -103,7 +103,118 @@
           "Accessible offline HTML/SVG workbench renders interactive Pareto fronts, sensitivity tornadoes, bus-voltage heatmaps, and failure disclosures, passing automated accessibility checks."
         ]
       }
-    ]
+    ],
+    "horizons": {
+      "summary": [
+        "Grid Horizons lets anyone test what rooftop solar, electric cars, heat pumps and home batteries will do to a neighbourhood's electricity network, on an ordinary laptop and for free, and get an answer that someone else can check exactly.",
+        "Before a street adds twenty heat pumps or a car park adds chargers, someone has to ask: will the wires overheat, or will the voltage at the far end of the street drop too low? Today that question is answered either with expensive closed software that students and independent researchers cannot inspect, or with homemade scripts whose \"best\" plan quietly breaks the network's safe limits. Grid Horizons simulates the network hour by hour, never calls a plan a winner if it breaks a limit, and packs every study into one file that anyone can re-run to get the same numbers.",
+        "**Who it is for.** **Students and teachers** of electrical engineering who need a simulator they can open, read and run without a licence. **Researchers** who want results a reviewer can re-run exactly, instead of a chart in a paper nobody can check. **Python developers** who like careful numerical work and want to help the energy transition with tested code. It is a research and teaching tool. It never controls a real network."
+      ],
+      "months": [
+        "**Month 1, 8 December to 4 January: easy to start, easy to check.** A newcomer follows one tested page from download to an opened report, error messages say exactly what to fix, three contrasting example neighbourhoods show why a long rural line behaves differently from a dense city street, and a first contribution has a clear path. Then one command re-checks every published result, and the automatic tests prove Linux and macOS produce identical numbers. Waves 1 and 2.",
+        "**Month 2, 5 January to 1 February: the first real public network.** The simulator learns to record where a network came from and whether its data may be shared, refuses data whose rights are not cleared, and turns ordinary spreadsheet-style tables into networks. Then the standard IEEE 33-bus research feeder runs end to end, its results match the numbers published for it, and a user can see how much rooftop solar it can take. Waves 3 and 4.",
+        "**Month 3, 2 February to 1 March: independent agreement and a release.** Independent open-source simulators re-compute the same networks, and every difference is published in one shared format with the tolerance that was set in advance. Networks of up to 150 connection points run within a measured time, the 69-bus feeder and a European SimBench network are admitted or clearly blocked, and the quarter ends with a release candidate that anyone can verify with one command. Waves 5 and 6."
+      ],
+      "questsNote": "Every quest below is written as a Tanduna task for one plan with six two-week waves (grouping in [tanduna/quarter-plan.json](tanduna/quarter-plan.json)); the plan is under review and not yet published on the [Grid Horizons Tanduna roadmap](https://tanduna.com/projects/grid-horizons/roadmap). Each quest has its goal, work instructions, acceptance criteria, allowed paths, test command and dependencies. Quests GH-Q01 to GH-Q10 (runtime diagnostics, study integrity verifier, CSV export, IEEE 69-bus rights dossier, pandapower cross-check, and later physics, stress-test and search quests) were published earlier and also remain open.",
+      "waves": [
+        {
+          "name": "Wave 1 · Dec 8–21: A newcomer runs a first study in ten minutes",
+          "outcome": "A newcomer on Linux or macOS follows one page from download to an opened report, every input error says what to fix, and their first contribution has a clear path.",
+          "quests": [
+            "GH-Q11 · Write a first-study tutorial whose commands are tested (size M)",
+            "GH-Q12 · Make every scenario validation error name the field and the fix (size S)",
+            "GH-Q13 · Add a plain-language glossary of grid terms (size S)",
+            "GH-Q14 · Ship three original example feeders: long rural, dense urban and solar-heavy (size M)",
+            "GH-Q15 · Add `lab explain` to summarise a study in plain words (size M)",
+            "GH-Q16 · Test on Python 3.13 for macOS and 3.14 for Linux in CI (size S)",
+            "GH-Q51 · Add a first-contribution walkthrough to CONTRIBUTING.md (size S)",
+            "GH-Q52 · Check that every command shown in the README runs (size S)",
+            "GH-Q53 · Document every scenario field in one table (size S)"
+          ]
+        },
+        {
+          "name": "Wave 2 · Dec 22–Jan 4: Every published result re-checks with one command",
+          "outcome": "Anyone runs one command and gets a pass or fail for each published study, and CI proves Linux and macOS produce the same results.",
+          "quests": [
+            "GH-Q17 · Reproduce all three published studies with one command (size M)",
+            "GH-Q18 · Prove in CI that Linux and macOS produce identical study results (size M)",
+            "GH-Q19 · Make `lab verify` explain each failed check in plain words (size S)",
+            "GH-Q20 · Add `lab diff` to compare two studies (size M)",
+            "GH-Q21 · Write a reproduction guide for third parties (size S)",
+            "GH-Q22 · Add an issue form for third-party reproduction reports (size S)",
+            "GH-Q54 · Run every local check with one command (size S)",
+            "GH-Q55 · Publish the expected results of the tutorial example (size S)"
+          ]
+        },
+        {
+          "name": "Wave 3 · Jan 5–18: Public feeders can be described honestly",
+          "outcome": "The lab accepts a feeder taken from a public source, records its citation and rights state, refuses data whose rights do not allow the use, and imports feeders from plain tables.",
+          "quests": [
+            "GH-Q23 · Add scenario schema v3 that records public-source provenance (size M)",
+            "GH-Q24 · Create a machine-readable register of data-source rights (size S)",
+            "GH-Q25 · Decide the rights state of the IEEE 33-bus feeder (Baran & Wu 1989) (size M)",
+            "GH-Q26 · Add per-unit conversion helpers with exact round trips (size S)",
+            "GH-Q27 · Import a feeder from plain CSV tables (size M)",
+            "GH-Q28 · Publish a JSON Schema for scenario files (size M)",
+            "GH-Q56 · Add `lab describe` to summarise a feeder before running it (size S)",
+            "GH-Q57 · Explain how to bring your own feeder legally (size S)",
+            "GH-Q62 · Ship an original CSV example feeder to copy (size S)"
+          ]
+        },
+        {
+          "name": "Wave 4 · Jan 19–Feb 1: The IEEE 33-bus feeder runs end to end",
+          "outcome": "A user runs the IEEE 33-bus feeder (or a labelled stand-in plus a loader for their own copy), its base case matches the published numbers, and they can see how much solar it takes.",
+          "quests": [
+            "GH-Q29 · Add the IEEE 33-bus scenario, or a labelled stand-in, per the rights decision (size M)",
+            "GH-Q30 · Add an independent nodal check of every power-flow solution (size M)",
+            "GH-Q31 · Show the IEEE 33-bus base case matches the published losses and voltages (size M)",
+            "GH-Q32 · Turn a single-snapshot feeder into an original 24-hour day (size S)",
+            "GH-Q33 · Show the feeder's source, citation and rights state in the report (size S)",
+            "GH-Q34 · Write a walkthrough: where should a battery go on the IEEE 33-bus feeder? (size S)",
+            "GH-Q58 · Show how much rooftop solar the IEEE 33-bus feeder can take (size M)",
+            "GH-Q59 · Draw voltage along the feeder from the substation to the far end (size M)"
+          ]
+        },
+        {
+          "name": "Wave 5 · Feb 2–15: Independent engines agree with the lab",
+          "outcome": "Results on the example feeder and the IEEE 33-bus feeder are checked against independent open-source engines, with every gap published in one shared format and every tolerance justified.",
+          "quests": [
+            "GH-Q35 · Pin a hash-locked optional environment for engine cross-checks (size S)",
+            "GH-Q36 · Add an optional OpenDSS cross-check for radial scenarios (size M)",
+            "GH-Q37 · Document sign and angle conventions for every engine (size S)",
+            "GH-Q38 · Write a tolerance policy and keep tools in agreement with it (size S)",
+            "GH-Q39 · Run engine cross-checks in an optional CI workflow (size S)",
+            "GH-Q40 · Publish cross-check evidence for the example and IEEE 33-bus feeders (size M)",
+            "GH-Q60 · Define one report format shared by every cross-check tool (size S)",
+            "GH-Q61 · Explain the cross-check results in plain words (size S)"
+          ]
+        },
+        {
+          "name": "Wave 6 · Feb 16–Mar 1: Bigger feeders and a release anyone can verify",
+          "outcome": "Feeders up to 150 buses run with a measured time budget, the 69-bus and SimBench cases are admitted or clearly blocked, and a release candidate can be verified with one command.",
+          "quests": [
+            "GH-Q41 · Allow feeders up to 150 buses under schema v3 (size M)",
+            "GH-Q42 · Benchmark solve time on 13, 33, 69 and 150-bus feeders (size S)",
+            "GH-Q43 · Add the IEEE 69-bus scenario, or a labelled stand-in, per its rights decision (size M)",
+            "GH-Q44 · Decide the rights state of one SimBench low-voltage network (size M)",
+            "GH-Q45 · Generate original large feeders for stress tests (size S)",
+            "GH-Q46 · Verify a whole release with one command (size M)",
+            "GH-Q47 · Write a plain-language changelog for the quarter (size S)",
+            "GH-Q48 · Write a release checklist (size S)",
+            "GH-Q49 · Prove the release build is byte-identical on Linux and macOS (size M)",
+            "GH-Q50 · Write a plain-language page of known limitations (size S)"
+          ]
+        }
+      ],
+      "quarters": [
+        "**Quarter 1 (December to February): real networks, checked twice.** By March you can run a standard public research network, see it match its published results and see two other simulators agree with it. Today you can only run a made-up network.",
+        "**Quarter 2 (March to May): physics that matches real equipment.** By June you can model transformers that heat up under load, run a week or a whole season instead of one day, and use larger networks such as the 123-bus research feeder. Today a study is one day long and transformers are not modelled.",
+        "**Quarter 3 (June to August): try to break your plan before you trust it.** By September you can test a battery or voltage plan against hundreds of unseen weather and demand days and against single line failures, with test days locked away so nobody can tune on them. Today a plan is tested only on the day it was designed for.",
+        "**Quarter 4 (September to November): find the best plans fairly.** By December you can let several search methods hunt for the best plans with exactly the same effort each, see the trade-off between losses and peak demand with no failing plan on it, and attach one offline report and archive to a paper or a course."
+      ],
+      "year3": "Grid Horizons is the open lab that university courses on electricity distribution use for assignments, and that journals accept as the reproducible supplement to a paper. It covers unbalanced three-phase networks, heat pumps and electric-car fleets as flexible demand, and maps of how much solar each street can take. A community-maintained library holds dozens of public networks with cleared rights, each checked against independent simulators. A study archive is a citable object that a reviewer re-runs in a minute on any laptop.",
+      "year5": "Any student, town planner or energy cooperative can ask \"what happens to our street if every house adds a heat pump?\" and get an answer they can open, read and re-check, with no licence and no account. Grid Horizons' library of open networks and agreed answers becomes the common test that other simulators measure themselves against, so a published grid study is something you verify rather than something you trust. It stays a simulation and teaching tool: it never touches a live network."
+    }
   },
   "decisions": [
     {

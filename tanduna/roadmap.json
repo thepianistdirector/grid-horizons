@@ -1,0 +1,87 @@
+{
+  "vision": "Grid Horizons makes it normal to check, not trust, a study of what rooftop solar, electric cars, heat pumps and home batteries do to a neighbourhood's electricity network. Anyone with an ordinary laptop, no licence and no account, can load a standard public network, simulate it hour by hour with the real physics, see every safe limit respected or broken, and share one file that anyone else re-runs to get the same numbers. Students learn on it, researchers publish with it, reviewers verify with it, and independent simulators agree with it in public. It is a research and teaching tool and never controls a live network.",
+  "horizons": [
+    {
+      "label": "5 years",
+      "summary": "Any student, town planner or energy cooperative can ask what happens to their street if every house adds a heat pump, and get an answer they can open, read and re-check with no licence and no account. Grid Horizons' library of open networks and agreed answers becomes the common test that other simulators measure themselves against, so a published grid study is something people verify rather than trust.",
+      "goals": [
+        "A planner or cooperative answers a 'what if every house electrifies' question for a real-shaped street in an afternoon, without a licence.",
+        "The open network library and its agreed answers are the reference other distribution simulators publish their own agreement against.",
+        "Journals and courses treat a Grid Horizons study archive as the normal reproducible supplement to a grid study.",
+        "Every result still runs on a plain laptop with only the Python standard library, and never touches a live network."
+      ]
+    },
+    {
+      "label": "3 years",
+      "summary": "Grid Horizons is the open lab university courses on electricity distribution use for assignments and journals accept as the reproducible supplement to a paper. It covers unbalanced three-phase networks, heat pumps and electric-car fleets as flexible demand, and maps of how much solar each street can take. A community library holds dozens of public networks with cleared rights, each checked against independent simulators.",
+      "goals": [
+        "At least ten university courses use Grid Horizons for graded assignments.",
+        "Unbalanced three-phase networks run with the same verification as today's balanced model.",
+        "Heat pumps and electric-car fleets can be studied as flexible demand with published limits respected.",
+        "A community library of 30+ public networks with cleared rights, each cross-checked against independent simulators.",
+        "A reviewer re-runs any published study archive in about a minute on any laptop."
+      ]
+    },
+    {
+      "label": "12 months",
+      "summary": "By December 2027 any electrical engineering researcher or student on Linux or macOS can load standard public feeders (IEEE 33/69/123-bus and SimBench networks), run multi-day and seasonal studies with transformer heating, storage and taps, cross-check every result against pandapower and OpenDSS, stress-test plans against unseen weather and line failures, find fair Pareto frontiers, and share one checksum-verified archive anyone re-runs with one command.",
+      "goals": [
+        "A third party on Linux or macOS reproduces all three published studies and one public IEEE feeder with independent checks green in CI.",
+        "IEEE 33, 69 and 123-bus and at least one SimBench network run, each with its source and rights recorded.",
+        "Week-long and seasonal studies with transformer heating, storage and taps, every limit checked.",
+        "Plans are stress-tested on locked, unseen weather and demand days and on single line failures.",
+        "Search methods compete with equal effort and only limit-respecting plans reach the trade-off chart.",
+        "One offline report plus archive can be attached to a paper or a course and verified with one command."
+      ]
+    }
+  ],
+  "quarters": [
+    {
+      "label": "Q1 · Dec 2026–Feb 2027",
+      "status": "now",
+      "theme": "Real public networks, checked twice",
+      "summary": "Six two-week waves, 52 quests. A newcomer runs a first study in ten minutes and every published result re-checks with one command. The lab records where a network came from and whether its data may be shared, runs the IEEE 33-bus research feeder end to end and matches its published numbers, shows how much rooftop solar it can take, and publishes how independent simulators agree with it. The quarter ends with feeders up to 150 buses and a release candidate anyone can verify.",
+      "goals": [
+        "A newcomer goes from download to an opened report in ten minutes by following one tested page.",
+        "One command re-checks all three published studies on Linux and macOS with identical numbers.",
+        "The IEEE 33-bus feeder (or a labelled stand-in) runs end to end and matches its published losses and voltages.",
+        "OpenDSS (and pandapower once its adapter lands) agree with the lab, with every difference published.",
+        "Feeders up to 150 buses run within a measured time, and a release is verified with one command."
+      ]
+    },
+    {
+      "label": "Q2 · Mar–May 2027",
+      "status": "next",
+      "theme": "Physics that matches real equipment",
+      "summary": "By June a user can model transformers that heat up under load, run a week or a whole season instead of one day, and use larger networks such as the IEEE 123-bus feeder, all with the same verification and independent cross-checks as the first quarter.",
+      "goals": [
+        "Transformer heating and ageing are modelled and checked against a documented reference.",
+        "Week-long and seasonal studies run with storage and tap changes respected at every step.",
+        "The IEEE 123-bus feeder runs with its rights recorded and its base case matched.",
+        "Every new physics feature has an independent cross-check before it ships."
+      ]
+    },
+    {
+      "label": "Q3 · Jun–Aug 2027",
+      "status": "later",
+      "theme": "Try to break your plan before you trust it",
+      "summary": "By September a user can test a battery or voltage plan against hundreds of unseen weather and demand days and against single line failures, with test days locked away so nobody can tune on them.",
+      "goals": [
+        "Plans are scored on held-out weather and demand days that stay sealed during design.",
+        "Single line failures (N-1) are simulated and any plan that breaks a limit is shown as failing.",
+        "Stress-test results are packed into the same verifiable study archive."
+      ]
+    },
+    {
+      "label": "Q4 · Sep–Nov 2027",
+      "status": "later",
+      "theme": "Find the best plans fairly and share them",
+      "summary": "By December a user can let several search methods hunt for the best plans with exactly the same effort each, see the trade-off between losses and peak demand with no failing plan on it, and attach one offline report and archive to a paper or a course that anyone verifies with one command.",
+      "goals": [
+        "Search methods run under matched budgets and their results are compared on held-out data.",
+        "The trade-off chart only ever shows plans that respect every limit.",
+        "A third party reproduces the stable release's studies and a public IEEE feeder with checks green in CI."
+      ]
+    }
+  ]
+}
