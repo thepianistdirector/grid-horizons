@@ -27,10 +27,11 @@ jobs:
           PYTHONPATH: src
         run: python3 -m unittest discover -s tests -v
 
-      - name: Validate canonical plan and generated views
+      - name: Validate canonical plan, quests, and generated views
         run: |
           python3 tools/validate_plan.py
           python3 tools/render_plan.py --check
+          python3 tools/validate_quests.py
 
-      - name: Run plan validator regression tests
+      - name: Run plan and quest validator regression tests
         run: python3 -m unittest discover -s tools -p "test_*.py" -v

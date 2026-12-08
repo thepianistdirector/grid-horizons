@@ -1,0 +1,235 @@
+{
+  "schema": "tanduna.quests/v1",
+  "project": "grid-horizons",
+  "repository": "https://github.com/thepianistdirector/grid-horizons",
+  "license": "AGPL-3.0-only",
+  "quests": [
+    {
+      "id": "GH-Q01",
+      "title": "Include detected runtime details in unsupported-environment JSON errors",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "labels": [
+        "quest",
+        "good first issue",
+        "enhancement"
+      ],
+      "objective": "Make cross-platform environment diagnostics clear for Linux and macOS contributors by including machine-readable detected platform, implementation, and Python version fields whenever cli.py or lab.py rejects an unsupported runtime.",
+      "acceptance_criteria": [
+        "When cli.py or lab.py rejects an unsupported runtime, stderr/stdout emits structured JSON with detected platform, implementation, and python_version fields alongside the required environment message.",
+        "Unit tests mock both unsupported OS and unsupported Python versions and assert exact exit code and JSON fields without mutating any study files.",
+        "All existing runtime and plan validator tests continue to pass."
+      ],
+      "scope_paths": [
+        "src/grid_horizons/cli.py",
+        "src/grid_horizons/lab.py",
+        "tests/test_ac_lab.py"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request updating runtime error payloads in cli.py and lab.py with unit tests covering unsupported platform and Python-version rejection."
+    },
+    {
+      "id": "GH-Q02",
+      "title": "Add a one-command manifest smoke verifier for the three v1.0.0rc4 studies",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "labels": [
+        "quest",
+        "good first issue",
+        "documentation"
+      ],
+      "objective": "Give third-party reviewers a fast, non-destructive script that checks the three frozen v1.0.0rc4 study packages (research/benchmark, research/policies, research/robustness) for complete manifests, preregistrations, and recorded build identities before running full numerical replays.",
+      "acceptance_criteria": [
+        "tools/verify_research_manifests.py exits 0 and prints a per-study summary when all three study directories have valid manifests, preregistrations, and reports.",
+        "Unit tests verify the script fails cleanly without a traceback when a required study file is missing or malformed in a temporary copy.",
+        "Zero files inside research/ are modified by running the verifier."
+      ],
+      "scope_paths": [
+        "tools/verify_research_manifests.py",
+        "tests/test_research_manifests.py"
+      ],
+      "test_command": "python3 tools/verify_research_manifests.py && PYTHONPATH=src python3 -m unittest tests/test_research_manifests.py -v",
+      "expected_deliverable": "Pull request adding tools/verify_research_manifests.py and unit tests covering valid and tampered temporary study copies."
+    },
+    {
+      "id": "GH-Q03",
+      "title": "Draw voltage-limit reference bands and accessible labels in the offline HTML workbench",
+      "milestone": "M6",
+      "difficulty": "starter",
+      "labels": [
+        "quest",
+        "good first issue",
+        "accessibility"
+      ],
+      "objective": "Upgrade the offline study report in src/grid_horizons/lab_report.py so the SVG bus-voltage profile displays explicit dashed v_min and v_max operating-limit lines with non-color text labels and screen-reader-friendly summary bindings.",
+      "acceptance_criteria": [
+        "The rendered SVG includes dashed horizontal reference lines and numeric text labels for scenario voltage_limits_pu[0] and voltage_limits_pu[1].",
+        "Limit violations remain distinguishable without relying on color alone and keyboard navigation across controls and tables stays intact.",
+        "Unit tests verify the rendered HTML contains the limit markers, labels, and escaped scenario values."
+      ],
+      "scope_paths": [
+        "src/grid_horizons/lab_report.py",
+        "tests/test_ac_lab.py"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest tests/test_ac_lab.py -v",
+      "expected_deliverable": "Pull request updating src/grid_horizons/lab_report.py with regression tests verifying SVG limit markers and accessible markup."
+    },
+    {
+      "id": "GH-Q04",
+      "title": "Add CSV trajectory export for per-bus voltages and branch loading",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "labels": [
+        "quest",
+        "good first issue",
+        "enhancement"
+      ],
+      "objective": "Let researchers inspect per-interval bus voltages and branch loading ratios in pandas, Julia, or R by adding a lab subcommand that exports verified study trajectories into clean, unit-labeled CSV files without altering the original study directory.",
+      "acceptance_criteria": [
+        "Running `python3 grid-horizons.py lab export-csv STUDY --output OUTDIR` verifies the study first, refuses to overwrite an existing OUTDIR, and writes per-policy voltage and branch-loading CSVs with explicit unit headers.",
+        "Corrupt or unverified study directories are rejected before writing any CSV output.",
+        "Unit tests validate CSV headers, row counts, and numeric agreement with summary.json."
+      ],
+      "scope_paths": [
+        "src/grid_horizons/lab.py",
+        "tests/test_ac_lab.py"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest tests/test_ac_lab.py -v",
+      "expected_deliverable": "Pull request implementing `lab export-csv` in src/grid_horizons/lab.py plus unit tests for valid and rejected study inputs."
+    },
+    {
+      "id": "GH-Q05",
+      "title": "Author the IEEE 69-bus (Baran & Wu 1989) benchmark admission dossier and fixture",
+      "milestone": "M3",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "objective": "Prepare the auditable provenance dossier, unit-conversion mapping, and machine-readable branch/load table for the canonical IEEE 69-bus radial distribution feeder (Baran & Wu 1989) so Grid Horizons can expand beyond 33 buses in Milestone M3/M4.",
+      "acceptance_criteria": [
+        "docs/benchmarks/IEEE-69-BARAN-WU-1989.md documents exact primary literature citation, system base (12.66 kV), redistribution rights, topology checks (69 buses, 68 radial branches), and published base-case total loss and minimum voltage reference values.",
+        "A machine-readable JSON parameter fixture under scenarios/benchmarks/ validates as a connected radial tree with positive resistances and finite loads.",
+        "Unit tests validate topology connectivity, bus numbering, total active/reactive load sums, and provenance fields."
+      ],
+      "scope_paths": [
+        "docs/benchmarks/IEEE-69-BARAN-WU-1989.md",
+        "scenarios/benchmarks/",
+        "tests/test_ieee69_fixture.py"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest tests/test_ieee69_fixture.py -v && python3 tools/validate_plan.py",
+      "expected_deliverable": "Pull request with the IEEE 69-bus admission dossier, verified JSON parameter table, and fixture integrity tests."
+    },
+    {
+      "id": "GH-Q06",
+      "title": "Add an optional isolated pandapower cross-check script for radial AC scenarios",
+      "milestone": "M3",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "objective": "Provide an optional, non-core verification tool that translates a Grid Horizons v2 AC scenario into a pinned pandapower network, solves every interval, and emits a JSON discrepancy report comparing complex bus voltages and line losses without adding any dependency to src/grid_horizons/.",
+      "acceptance_criteria": [
+        "tools/crosscheck_pandapower.py accepts a Grid Horizons v2 scenario JSON and outputs max voltage magnitude difference (pu), max angle difference (deg), and max active line-loss difference (kW) per policy.",
+        "Core runtime (src/grid_horizons/) stays 100% standard library with zero third-party imports.",
+        "When pandapower is not installed, the script exits cleanly with an actionable install message; unit tests verify schema translation and error handling using mocked/synthetic inputs."
+      ],
+      "scope_paths": [
+        "tools/crosscheck_pandapower.py",
+        "tests/test_crosscheck_pandapower.py",
+        "docs/benchmarks/"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest tests/test_crosscheck_pandapower.py -v",
+      "expected_deliverable": "Pull request adding tools/crosscheck_pandapower.py, discrepancy report schema docs, and unit tests."
+    },
+    {
+      "id": "GH-Q07",
+      "title": "Implement an independently verified substation transformer core and copper loss module",
+      "milestone": "M4",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "objective": "Build a pure-Python, analytically verified transformer loss and loading model (no-load core loss P0 plus load-dependent copper loss I^2*R and MVA thermal loading ratio) ready to integrate into versioned AC study v3.",
+      "acceptance_criteria": [
+        "src/grid_horizons/transformer.py validates transformer nameplate parameters (rated_kva, core_loss_kw, copper_loss_rated_kw, max_loading_pu) and computes exact per-interval core loss, copper loss, total loss, and loading ratio.",
+        "Zero-load, rated-load, and overload analytical cases match hand-calculated formulas to within 1e-12 relative error.",
+        "Violations of max_loading_pu are reported explicitly and never clipped."
+      ],
+      "scope_paths": [
+        "src/grid_horizons/transformer.py",
+        "tests/test_transformer.py"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest tests/test_transformer.py -v",
+      "expected_deliverable": "Pull request adding src/grid_horizons/transformer.py and analytical + boundary unit tests in tests/test_transformer.py."
+    },
+    {
+      "id": "GH-Q08",
+      "title": "Build a seeded load-shift and cloud-ramp uncertainty sweep generator",
+      "milestone": "M5",
+      "difficulty": "intermediate",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "objective": "Enable deterministic robustness experiments by generating valid grid-horizons.campaign/v1 sweeps across load scaling, solar scaling, and peak-timing shifts with explicit train/holdout partition labels.",
+      "acceptance_criteria": [
+        "src/grid_horizons/uncertainty.py deterministically generates a grid-horizons.campaign/v1 payload from a base v2 scenario and explicit perturbation grid + seed.",
+        "Every generated scenario passes ac.validate(), preserves original provenance metadata, and carries an immutable split tag ('explore' or 'holdout').",
+        "Unit tests prove byte-identical determinism for equal seeds and verify that time-shifted profiles preserve total daily energy within 1e-9 kWh where specified."
+      ],
+      "scope_paths": [
+        "src/grid_horizons/uncertainty.py",
+        "tests/test_uncertainty.py"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest tests/test_uncertainty.py -v",
+      "expected_deliverable": "Pull request adding src/grid_horizons/uncertainty.py and determinism/conservation tests in tests/test_uncertainty.py."
+    },
+    {
+      "id": "GH-Q09",
+      "title": "Implement a simulation-only N-1 radial branch outage stress evaluator",
+      "milestone": "M5",
+      "difficulty": "advanced",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "objective": "Evaluate single-branch (N-1) outages on radial feeders by cleanly separating energized subtrees from downstream islanded buses, solving the remaining energized network, and explicitly reporting unserved energy instead of hiding disconnected demand.",
+      "acceptance_criteria": [
+        "src/grid_horizons/outages.py enumerates N-1 single-branch openings on a radial feeder, identifies the exact set of islanded downstream buses, and computes unserved kWh per interval.",
+        "Energized upstream subtrees solve through ac.solve() and undergo independent ac_check equation verification.",
+        "All outputs carry explicit SIMULATION_ONLY_NO_LIVE_CONTROL provenance and unit tests cover root-branch, lateral-branch, and leaf-branch outages."
+      ],
+      "scope_paths": [
+        "src/grid_horizons/outages.py",
+        "tests/test_outages.py"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest tests/test_outages.py -v",
+      "expected_deliverable": "Pull request adding src/grid_horizons/outages.py and comprehensive outage/islanding tests in tests/test_outages.py."
+    },
+    {
+      "id": "GH-Q10",
+      "title": "Build a matched-budget policy search harness and infeasible-free Pareto frontier extractor",
+      "milestone": "M6",
+      "difficulty": "advanced",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "objective": "Support fair multi-objective policy discovery (minimizing total energy loss kWh and peak import kW simultaneously) with an enforced evaluation-budget counter and strict exclusion of every infeasible or invalid candidate from the Pareto front.",
+      "acceptance_criteria": [
+        "src/grid_horizons/pareto.py tracks exact solver evaluation counts and raises a structured BudgetExhaustedError if a searcher attempts to exceed its declared budget.",
+        "The Pareto extractor returns only non-dominated policies whose state is COMPLETED_VALID, preserving all dominated and infeasible policies in a separate diagnostic list.",
+        "Unit tests prove that an infeasible policy with artificially lower loss or peak demand can never enter the returned Pareto frontier."
+      ],
+      "scope_paths": [
+        "src/grid_horizons/pareto.py",
+        "tests/test_pareto.py"
+      ],
+      "test_command": "PYTHONPATH=src python3 -m unittest tests/test_pareto.py -v",
+      "expected_deliverable": "Pull request adding src/grid_horizons/pareto.py and adversarial anti-gaming tests in tests/test_pareto.py."
+    }
+  ]
+}
