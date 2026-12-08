@@ -2,13 +2,15 @@
   "vision": "Grid Horizons makes it normal to check, not trust, a study of what rooftop solar, electric cars, heat pumps and home batteries do to a neighbourhood's electricity network. Anyone with an ordinary laptop, no licence and no account, can load a standard public network, simulate it hour by hour with the real physics, see every safe limit respected or broken, and share one file that anyone else re-runs to get the same numbers. Students learn on it, researchers publish with it, reviewers verify with it, and independent simulators agree with it in public. It is a research and teaching tool and never controls a live network.",
   "horizons": [
     {
-      "label": "5 years",
-      "summary": "Any student, town planner or energy cooperative can ask what happens to their street if every house adds a heat pump, and get an answer they can open, read and re-check with no licence and no account. Grid Horizons' library of open networks and agreed answers becomes the common test that other simulators measure themselves against, so a published grid study is something people verify rather than trust.",
+      "label": "12 months",
+      "summary": "By December 2027 any electrical engineering researcher or student on Linux or macOS can load standard public feeders (IEEE 33/69/123-bus and SimBench networks), run multi-day and seasonal studies with transformer heating, storage and taps, cross-check every result against pandapower and OpenDSS, stress-test plans against unseen weather and line failures, find fair Pareto frontiers, and share one checksum-verified archive anyone re-runs with one command.",
       "goals": [
-        "A planner or cooperative answers a 'what if every house electrifies' question for a real-shaped street in an afternoon, without a licence.",
-        "The open network library and its agreed answers are the reference other distribution simulators publish their own agreement against.",
-        "Journals and courses treat a Grid Horizons study archive as the normal reproducible supplement to a grid study.",
-        "Every result still runs on a plain laptop with only the Python standard library, and never touches a live network."
+        "A third party on Linux or macOS reproduces all three published studies and one public IEEE feeder with independent checks green in CI.",
+        "IEEE 33, 69 and 123-bus and at least one SimBench network run, each with its source and rights recorded.",
+        "Week-long and seasonal studies with transformer heating, storage and taps, every limit checked.",
+        "Plans are stress-tested on locked, unseen weather and demand days and on single line failures.",
+        "Search methods compete with equal effort and only limit-respecting plans reach the trade-off chart.",
+        "One offline report plus archive can be attached to a paper or a course and verified with one command."
       ]
     },
     {
@@ -23,15 +25,13 @@
       ]
     },
     {
-      "label": "12 months",
-      "summary": "By December 2027 any electrical engineering researcher or student on Linux or macOS can load standard public feeders (IEEE 33/69/123-bus and SimBench networks), run multi-day and seasonal studies with transformer heating, storage and taps, cross-check every result against pandapower and OpenDSS, stress-test plans against unseen weather and line failures, find fair Pareto frontiers, and share one checksum-verified archive anyone re-runs with one command.",
+      "label": "5 years",
+      "summary": "Any student, town planner or energy cooperative can ask what happens to their street if every house adds a heat pump, and get an answer they can open, read and re-check with no licence and no account. Grid Horizons' library of open networks and agreed answers becomes the common test that other simulators measure themselves against, so a published grid study is something people verify rather than trust.",
       "goals": [
-        "A third party on Linux or macOS reproduces all three published studies and one public IEEE feeder with independent checks green in CI.",
-        "IEEE 33, 69 and 123-bus and at least one SimBench network run, each with its source and rights recorded.",
-        "Week-long and seasonal studies with transformer heating, storage and taps, every limit checked.",
-        "Plans are stress-tested on locked, unseen weather and demand days and on single line failures.",
-        "Search methods compete with equal effort and only limit-respecting plans reach the trade-off chart.",
-        "One offline report plus archive can be attached to a paper or a course and verified with one command."
+        "A planner or cooperative answers a 'what if every house electrifies' question for a real-shaped street in an afternoon, without a licence.",
+        "The open network library and its agreed answers are the reference other distribution simulators publish their own agreement against.",
+        "Journals and courses treat a Grid Horizons study archive as the normal reproducible supplement to a grid study.",
+        "Every result still runs on a plain laptop with only the Python standard library, and never touches a live network."
       ]
     }
   ],
@@ -40,7 +40,7 @@
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
       "theme": "Real public networks, checked twice",
-      "summary": "Six two-week waves, 52 quests. A newcomer runs a first study in ten minutes and every published result re-checks with one command. The lab records where a network came from and whether its data may be shared, runs the IEEE 33-bus research feeder end to end and matches its published numbers, shows how much rooftop solar it can take, and publishes how independent simulators agree with it. The quarter ends with feeders up to 150 buses and a release candidate anyone can verify.",
+      "summary": "A newcomer runs a first study in ten minutes and every published result re-checks with one command. The lab records where a network came from and whether its data may be shared, runs the IEEE 33-bus research feeder end to end and matches its published numbers, shows how much rooftop solar it can take, and publishes how independent simulators agree with it. The quarter ends with feeders up to 150 buses and a release candidate anyone can verify. This work is planned as 52 quests in six two-week waves, which appear here once their plan is published; until then the open quests below are the ten founding ones.",
       "goals": [
         "A newcomer goes from download to an opened report in ten minutes by following one tested page.",
         "One command re-checks all three published studies on Linux and macOS with identical numbers.",
