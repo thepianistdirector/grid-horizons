@@ -2,7 +2,7 @@
 
 Welcome! Grid Horizons is an offline, auditable energy-system simulation laboratory licensed under **AGPL-3.0-only**. Whether you are an electrical engineering researcher, student, or scientific Python developer, there are two easy ways to contribute:
 
-1. **Pick a scoped quest:** Browse [open `quest` issues on GitHub](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (including [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)) for small, self-contained tasks with explicit acceptance criteria and test commands; they will also appear on the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons) once Tanduna publication completes.
+1. **Pick a scoped quest:** Browse [open `quest` issues on GitHub](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (including [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)) for small, self-contained tasks with explicit acceptance criteria and test commands; the same quests are published as tasks on the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons).
 2. **Open a GitHub pull request directly:** Fork the repository, create a feature branch, add a test that proves your change, and open a PR against `main`.
 
 Before starting, read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [EXPERIMENTS.md](EXPERIMENTS.md). Project artifacts, code, comments, and PRs are in English.

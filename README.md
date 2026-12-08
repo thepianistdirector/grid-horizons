@@ -34,7 +34,7 @@ Use `python3 grid-horizons.py lab --help` for all commands, `--version` for the 
 
 Grid Horizons is built for electrical engineering researchers, students, and scientific Python developers—and welcomes contributors via **Tanduna** or **GitHub PRs**:
 
-- **Via scoped quests (GitHub & Tanduna):** Pick an open [GitHub `quest` issue](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (or [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)); the same quests will also publish to the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons) once Tanduna launch publication completes (see [BLOCKERS.md](BLOCKERS.md)). Every quest ladders directly up to our 12-month roadmap with explicit scope paths, acceptance criteria, and test commands.
+- **Via scoped quests (GitHub & Tanduna):** Pick an open [GitHub `quest` issue](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (or [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)), or claim the same quest as a task on the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons). Every quest ladders directly up to our 12-month roadmap with explicit scope paths, acceptance criteria, and test commands.
 - **Via GitHub PR:** Read [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [AGENTS.md](AGENTS.md), branch from `main`, write a failing test first, and open a PR.
 
 Run the verification suite:
