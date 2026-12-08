@@ -26,7 +26,7 @@ python3 grid-horizons.py lab verify my-study
 
 Download `grid-horizons.pyz` from the [`v1.0.0rc4` release](https://github.com/thepianistdirector/grid-horizons/releases/tag/v1.0.0rc4) and substitute `python3 grid-horizons.pyz` for `python3 grid-horizons.py`.
 
-Open `my-study/report.html` in any browser to inspect bus voltages, branch loading, source power, stored energy, power-balance residuals, and exact constraint violations across policies and intervals. The default scenario intentionally starts with an overloaded idle baseline: storage restores feasibility while consuming conversion energy, and infeasible schedules are preserved as diagnostics but never ranked as winners.
+Open `my-study/report.html` in a browser (Chromium is the tested browser; screen readers are not yet verified) to inspect bus voltages, branch loading, source power, stored energy, power-balance residuals, and exact constraint violations across policies and intervals. The default scenario intentionally starts with an overloaded idle baseline: storage restores feasibility while consuming conversion energy, and infeasible schedules are preserved as diagnostics but never ranked as winners.
 
 Use `python3 grid-horizons.py lab --help` for all commands, `--version` for the release version, and `lab identity` for exact build/runtime provenance.
 
@@ -34,7 +34,7 @@ Use `python3 grid-horizons.py lab --help` for all commands, `--version` for the 
 
 Grid Horizons is built for electrical engineering researchers, students, and scientific Python developers—and welcomes contributors via **Tanduna** or **GitHub PRs**:
 
-- **Via Tanduna:** Pick a scoped quest on the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons) (mirrored as [GitHub `quest` issues](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) and [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)). Every quest ladders directly up to our 12-month roadmap with explicit scope paths, acceptance criteria, and test commands.
+- **Via scoped quests (GitHub & Tanduna):** Pick an open [GitHub `quest` issue](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (or [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)); the same quests will also publish to the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons) once Tanduna launch publication completes (see [BLOCKERS.md](BLOCKERS.md)). Every quest ladders directly up to our 12-month roadmap with explicit scope paths, acceptance criteria, and test commands.
 - **Via GitHub PR:** Read [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [AGENTS.md](AGENTS.md), branch from `main`, write a failing test first, and open a PR.
 
 Run the verification suite:
@@ -77,6 +77,8 @@ python3 grid-horizons.py lab campaign campaign.json --output campaign-results
 - `FAILED_SOLVER`: Solver left numerical domain or hit iteration cap; completed prefix and failing interval are preserved.
 - `INVALID_RESULT`: Independent equation/energy verification failed.
 - `COMPLETED_INFEASIBLE`: Numerically valid trajectory violated declared operating limits; excluded from feasible rankings.
+
+CLI `lab run` exit `0` means **evidence was recorded**, not that every policy is feasible; always inspect `states` and `ranking` in the JSON output or `summary.json`.
 
 Interrupted single-study runs can be recovered into a new directory without mutating the original attempt:
 
