@@ -18,6 +18,7 @@ import platform
 import re
 import resource
 import signal
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -207,11 +208,16 @@ def _failure(scenario: dict, raw: dict, policy_id: str, state: str, message: str
             "scope": "Fictional, approximation-bounded tutorial only"}
 
 
+def _peak_rss_bytes() -> int:
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak if sys.platform == "darwin" else peak * 1024  # macOS reports bytes, Linux KiB
+
+
 def _usage(start: float, cpu_start: float, directory: Path) -> dict:
     return {"wall_time_s": time.perf_counter() - start,
             "cpu_time_s": time.process_time() - cpu_start,
-            "process_peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
-            "rss_scope": "Linux process lifetime high-water mark, not per-attempt allocation",
+            "process_peak_rss_bytes": _peak_rss_bytes(),
+            "rss_scope": "Process lifetime high-water mark, not per-attempt allocation",
             "artifact_bytes_before_terminal_metadata": sum(p.stat().st_size for p in directory.iterdir() if p.is_file()),
             "measurement": "software observation; not an enforced memory/disk isolation boundary"}
 

@@ -10,7 +10,7 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from grid_horizons import cli, lab
+from grid_horizons import cli, coordinator, lab
 
 
 class RuntimeSupportTests(unittest.TestCase):
@@ -29,12 +29,9 @@ class RuntimeSupportTests(unittest.TestCase):
             cache_tag=sys.implementation.cache_tag,
         )
         with (
-            mock.patch.object(cli.sys, "platform", platform_name),
-            mock.patch.object(cli.sys, "implementation", impl),
-            mock.patch.object(cli.sys, "version_info", version_info),
-            mock.patch.object(lab.sys, "platform", platform_name),
-            mock.patch.object(lab.sys, "implementation", impl),
-            mock.patch.object(lab.sys, "version_info", version_info),
+            mock.patch.object(sys, "platform", platform_name),
+            mock.patch.object(sys, "implementation", impl),
+            mock.patch.object(sys, "version_info", version_info),
             redirect_stdout(buf),
         ):
             code = entry(argv)
@@ -98,6 +95,15 @@ class RuntimeSupportTests(unittest.TestCase):
                 self.assertEqual(lab_code, 2, lab_payload)
                 self.assertEqual(lab_payload.get("state"), "REJECTED")
                 self.assertIn("supported environment", lab_payload.get("error", ""))
+
+    def test_peak_rss_uses_platform_units(self) -> None:
+        # getrusage reports ru_maxrss in KiB on Linux and in bytes on macOS.
+        usage = types.SimpleNamespace(ru_maxrss=1000)
+        with mock.patch.object(coordinator.resource, "getrusage", return_value=usage):
+            for platform_name, expected in (("linux", 1024000), ("darwin", 1000)):
+                with self.subTest(platform=platform_name), \
+                        mock.patch.object(sys, "platform", platform_name):
+                    self.assertEqual(coordinator._peak_rss_bytes(), expected)
 
 
 if __name__ == "__main__":
