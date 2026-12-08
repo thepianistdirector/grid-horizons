@@ -18,7 +18,92 @@
     ],
     "evidenceBoundary": "Synthetic v1.0 computational evidence has bounded model applicability. Original public-feeder, transformer, field, qualified-review and publication contracts remain separately gated; the aspirational programme is not a v1.0 prerequisite.",
     "release10": "Original synthetic 13-bus AC feeder laboratory, chronological storage/taps, independent checks, complete study archives and three reproducible computational research packages; public and human gates remain separate.",
-    "currentDeliveryContract": "docs/v1/CONTRACT.md"
+    "currentDeliveryContract": "docs/v1/CONTRACT.md",
+    "purpose": "Distribution-grid decarbonization research (rooftop solar, EVs, heat pumps, batteries, and voltage regulation) is trapped between expensive, opaque proprietary desktop tools that students and independent researchers cannot audit or share reproducibly, and fragile scripts whose winning schedules silently violate voltage/thermal limits or hide conversion losses. Grid Horizons exists to make auditable, byte-reproducible distribution-grid studies the open default—runnable on any plain laptop with zero proprietary licenses and zero cloud accounts.",
+    "northStar12m": "Within 12 months, Grid Horizons becomes the open gold standard for distribution-grid storage, tap, and DER engineering studies on Linux and macOS (CPython 3.12+): researchers, students, and scientific Python developers can load canonical public feeders (IEEE 33/69/123-bus and SimBench LV/MV networks), run multi-day and seasonal nonlinear AC + transformer thermal/loss + storage/tap studies, cross-validate every trajectory against pinned reference solvers (pandapower / OpenDSS), stress-test policies under weather/load uncertainty and simulation-only N-1 contingencies, discover held-out multi-objective Pareto frontiers under matched-budget policy search, and hand any reviewer a single checksum-verified archive (study.zip + offline interactive HTML workbench) that replays byte-for-byte with one command.",
+    "whatMustBeTrue": [
+      "Cross-platform determinism on Linux and macOS (CPython 3.12+) without breaking the zero-dependency core or historical archive verification.",
+      "Rigorous admission of canonical public feeders (IEEE 33/69/123-bus, SimBench LV/MV) with verified redistribution rights and automated cross-checks against pinned pandapower/OpenDSS reference runs.",
+      "Versioned physics upgrades (transformer core/copper/thermal losses, multi-day chronological coupling, battery degradation, larger radial/weakly meshed networks) where every new model carries an independent residual verifier.",
+      "Strict scientific anti-gaming discipline: equal evaluation budgets across policy searchers, locked train/holdout splits, retained negative/infeasible outcomes, and zero infeasible candidates on any Pareto front.",
+      "A keyboard-accessible, offline HTML/SVG workbench rich enough to serve directly as a publication supplement without requiring any hosted backend."
+    ],
+    "targetAudience": "Electrical engineering researchers, university students, and scientific Python developers seeking reproducible, auditable distribution-grid simulations without proprietary licenses.",
+    "firstReleaseProof": "A third party on Linux or macOS reproduces all three v1.0.0rc4 studies and runs at least one canonical public IEEE feeder with independent verification green in CI.",
+    "outOfScope": [
+      "Live grid / SCADA control or real-time operational dispatch",
+      "Proprietary utility topologies, restricted network models, or customer metering data",
+      "Electricity markets, tariff arbitrage, or commercial bidding optimization",
+      "Hosted web UIs with server backends, accounts, or telemetry"
+    ],
+    "milestones12m": [
+      {
+        "id": "M1",
+        "quarter": "Q1 · Launch",
+        "title": "Contributor-ready open-source foundation",
+        "userCapability": "Any contributor can clone the repo, run deterministic CI-backed checks, read the 12-month arc, and claim a scoped Tanduna quest or GitHub issue.",
+        "observableOutcomes": [
+          "GitHub detects AGPL-3.0-only cleanly from LICENSE without leading whitespace.",
+          "GitHub Actions CI runs runtime tests, plan validation, and quest schema validation on every PR.",
+          "ROADMAP.md, README.md, AGENTS.md, CONTRIBUTING.md, PROGRESS.md, BLOCKERS.md, and 10 scoped quests in tanduna/quests.json (mirrored as GitHub quest issues) are merged."
+        ]
+      },
+      {
+        "id": "M2",
+        "quarter": "Q1",
+        "title": "Cross-platform Linux & macOS (Python 3.12+) and independent RC4 reproduction",
+        "userCapability": "Researchers and students on either Linux or macOS (CPython 3.12+) can run the full CLI/AC lab, reproduce all three v1.0.0rc4 studies, and verify study archives cleanly.",
+        "observableOutcomes": [
+          "CLI and lab accept Linux and macOS on CPython 3.12+ while rejecting unsupported environments with structured JSON errors.",
+          "CI verifies runtime and plan suites across Linux Python 3.12/3.13 and macOS.",
+          "One-command reproduction harness verifies the benchmark, policies, and robustness study suites against recorded numerical tolerances."
+        ]
+      },
+      {
+        "id": "M3",
+        "quarter": "Q1–Q2",
+        "title": "Canonical public feeders (IEEE 33/69/123 & SimBench) and reference-solver truth harness",
+        "userCapability": "Users can run standard IEEE and SimBench distribution feeders out of the box and inspect exact bus-voltage and loss agreement against pinned pandapower/OpenDSS reference solvers.",
+        "observableOutcomes": [
+          "IEEE 33-bus (Baran & Wu 1989) ships first with explicit literature provenance, independent nodal Newton check (<1e-12 pu residual), and base-case loss/voltage regression checks in CI.",
+          "IEEE 69-bus, IEEE 123-bus (balanced reduction + documented scope), and SimBench LV/MV admission matrices publish exact source revisions and redistribution rights.",
+          "Optional isolated pandapower and OpenDSS cross-check adapters run in CI and emit machine-readable discrepancy reports without adding runtime dependencies to the core."
+        ]
+      },
+      {
+        "id": "M4",
+        "quarter": "Q2–Q3",
+        "title": "High-fidelity zero-dependency physics (transformers, multi-day coupling, larger topologies)",
+        "userCapability": "Engineers can model substation and distribution transformer losses and thermal limits, multi-day/seasonal storage cycles with degradation, and larger radial or weakly meshed feeders.",
+        "observableOutcomes": [
+          "Versioned AC scenario/study v3 schema adds transformer core + copper losses and thermal loading checks with independent analytical verification.",
+          "Multi-day and seasonal chronological runs conserve energy across arbitrary interval counts without clipping or silent drift.",
+          "Topology engine scales cleanly beyond 33 buses (supporting 69- and 123-bus feeders and documented weakly meshed loops) with deterministic runtime budgets."
+        ]
+      },
+      {
+        "id": "M5",
+        "quarter": "Q3",
+        "title": "Adversarial stress-testing: uncertainty sweeps, holdouts, and simulation-only N-1 outages",
+        "userCapability": "Users can actively try to break their candidate storage and tap schedules against unseen weather/load realizations and N-1 branch outages before trusting any performance claim.",
+        "observableOutcomes": [
+          "Deterministic seeded uncertainty sweeps quantify how often a nominally feasible policy fails under load/solar shifts and timing delays.",
+          "Immutable train/holdout partition manifests prevent post-hoc tuning on confirmation scenarios.",
+          "Simulation-only N-1 contingency campaigns enumerate supported radial reconfigurations, flag unsupported islanding explicitly, and retain all failure states."
+        ]
+      },
+      {
+        "id": "M6",
+        "quarter": "Q4",
+        "title": "Matched-budget policy search, Pareto frontiers, and publication-grade offline workbench",
+        "userCapability": "Researchers can run fair, equal-budget optimization across policy families, extract guaranteed-feasible Pareto frontiers, and attach a single offline HTML + study.zip supplement to any paper or course.",
+        "observableOutcomes": [
+          "Pluggable searchers (grid, random, evolutionary/surrogate, rule-based) share an enforced evaluation counter and produce matched-budget comparison reports.",
+          "Pareto frontier extractor trades off total loss, peak import, DER hosting capacity, and holdout robustness while strictly excluding every infeasible candidate.",
+          "Accessible offline HTML/SVG workbench renders interactive Pareto fronts, sensitivity tornadoes, bus-voltage heatmaps, and failure disclosures, passing automated accessibility checks."
+        ]
+      }
+    ]
   },
   "decisions": [
     {
@@ -114,7 +199,7 @@
         "TASKS.md",
         "plan/tasks.json"
       ],
-      "acceptance": "Prepend Wave 0 while preserving all original Waves 1\u20138, 24 task IDs, acceptance criteria, original dependency edges and scientific gates; state outcome gates, critical/resource/decision dependencies, uncertainty, cut order, replan triggers, throughput checkpoint and an ambitious evidence-bounded endgame.",
+      "acceptance": "Prepend Wave 0 while preserving all original Waves 1–8, 24 task IDs, acceptance criteria, original dependency edges and scientific gates; state outcome gates, critical/resource/decision dependencies, uncertainty, cut order, replan triggers, throughput checkpoint and an ambitious evidence-bounded endgame.",
       "sourceWave": 0,
       "outcome": "Original complete contract: Establish the outcome and dependency roadmap",
       "featureArea": "foundation",
@@ -11208,7 +11293,7 @@
       "frozenPredecessor": null,
       "sourceStatus": "DONE",
       "sourceWave": 0,
-      "sourceAcceptance": "Prepend Wave 0 while preserving all original Waves 1\u20138, 24 task IDs, acceptance criteria, original dependency edges and scientific gates; state outcome gates, critical/resource/decision dependencies, uncertainty, cut order, replan triggers, throughput checkpoint and an ambitious evidence-bounded endgame.",
+      "sourceAcceptance": "Prepend Wave 0 while preserving all original Waves 1–8, 24 task IDs, acceptance criteria, original dependency edges and scientific gates; state outcome gates, critical/resource/decision dependencies, uncertainty, cut order, replan triggers, throughput checkpoint and an ambitious evidence-bounded endgame.",
       "structuredPrerequisites": [
         "GH-F01"
       ],

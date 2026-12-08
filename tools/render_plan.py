@@ -26,14 +26,39 @@ def render_tasks(plan):
     return '\n'.join(lines)
 
 def render_roadmap(plan):
+    scope=plan['scope']
     lines=['# Grid Horizons outcome roadmap','',
-           'Generated from `plan/tasks.json`; regenerate with `python3 tools/render_plan.py`. Current delivery is the bounded v1.0 contract in docs/v1/CONTRACT.md; historical 0.1 and long-term contracts remain preserved.', '',
-           plan['scope']['objective'], '',plan['scope'].get('release10',plan['scope']['release01']), '', plan['scope']['evidenceBoundary'], '',
-           'Original foundation contracts remain DONE for documentation/tooling only. Every new proposal starts PLANNED and later transitions require recorded evidence. The original public feeder, reference solver, transformer and full tap/storage programme remains separate later work.', '',
-           'The source nine-wave programme and all original contracts are preserved byte-for-byte in [lineage](docs/lineage/foundation-2026-09-07/ROADMAP.md). Current outcome waves remap its work without relaxing acceptance. [Reconciliation](docs/lineage/owner-launch-reconciliation.md) records the launch decision and source treatments.', '',
-           'Current v1.0 critical path: nonlinear synthetic laboratory → three frozen computational studies → skeptical reproduction → exact release package → external/qualified review and owner approval → public access and Tanduna readback. Waves 28–30 are the bounded cut; prior aspirational waves retain their own future contracts.', '',
-           'Later domains require their own source, rights, model applicability, reference and qualified-review gates. Exploratory concepts are hypotheses, not promised delivery. Exact dates, paid resources, domain reviewers and external dependency adoption remain unallocated. Cut richer visuals, scale, search and additional domains before quantity integrity, conservation, feasibility and reproducibility.', '',
-           '| Wave | Outcome | Horizon | Tasks |', '| --- | --- | --- | ---: |']
+           'Generated from `plan/tasks.json`; regenerate with `python3 tools/render_plan.py`. Current delivery is the bounded v1.0 contract in docs/v1/CONTRACT.md; historical 0.1 and long-term contracts remain preserved.', '']
+    if scope.get('purpose'):
+        lines+=['## Why Grid Horizons exists','',scope['purpose'],'']
+    if scope.get('northStar12m'):
+        lines+=['## 12-month vision','',scope['northStar12m'],'']
+    if scope.get('whatMustBeTrue'):
+        lines+=['### What must be true to hit it','']+['- '+item for item in scope['whatMustBeTrue']]+['']
+    if scope.get('targetAudience'):
+        lines+=['### First users and contributors','',scope['targetAudience'],'']
+    if scope.get('firstReleaseProof'):
+        lines+=['### First post-launch stable release proof','',scope['firstReleaseProof'],'']
+    if scope.get('outOfScope'):
+        lines+=['### Explicitly out of scope','']+['- '+item for item in scope['outOfScope']]+['']
+    if scope.get('milestones12m'):
+        lines+=['## 12-month milestones (Q1–Q4)','',
+                '| Milestone | Quarter | Outcome |',
+                '| --- | --- | --- |']
+        for m in scope['milestones12m']:
+            lines.append(f"| {m['id']} | {m['quarter']} | {m['title']} |")
+        for m in scope['milestones12m']:
+            lines+=['',f"### {m['id']} ({m['quarter']}): {m['title']}",'',
+                    f"**What a user can do:** {m['userCapability']}",'',
+                    'Observable outcomes:']+['- '+o for o in m['observableOutcomes']]
+        lines+=['']
+    lines+=['## Canonical programme waves','',
+            scope['objective'], '',scope.get('release10',scope['release01']), '', scope['evidenceBoundary'], '',
+            'Original foundation contracts remain DONE for documentation/tooling only. Every new proposal starts PLANNED and later transitions require recorded evidence. The original public feeder, reference solver, transformer and full tap/storage programme remains separate later work.', '',
+            'The source nine-wave programme and all original contracts are preserved byte-for-byte in [lineage](docs/lineage/foundation-2026-09-07/ROADMAP.md). Current outcome waves remap its work without relaxing acceptance. [Reconciliation](docs/lineage/owner-launch-reconciliation.md) records the launch decision and source treatments.', '',
+            'Current v1.0 critical path: nonlinear synthetic laboratory → three frozen computational studies → skeptical reproduction → exact release package → external/qualified review and owner approval → public access and Tanduna readback. Waves 28–30 are the bounded cut; prior aspirational waves retain their own future contracts.', '',
+            'Later domains require their own source, rights, model applicability, reference and qualified-review gates. Exploratory concepts are hypotheses, not promised delivery. Exact dates, paid resources, domain reviewers and external dependency adoption remain unallocated. Cut richer visuals, scale, search and additional domains before quantity integrity, conservation, feasibility and reproducibility.', '',
+            '| Wave | Outcome | Horizon | Tasks |', '| --- | --- | --- | ---: |']
     for w in plan['waves']:
         lines.append(f"| {w['order']} | {w['title']} | {w['targetRelease']} | {len(w['taskIds'])} |")
     for w in plan['waves']:
