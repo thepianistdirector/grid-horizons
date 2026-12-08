@@ -109,7 +109,7 @@
       ],
       "objective": "Prepare the auditable provenance dossier, SOURCES.md redistribution-rights determination, and unit-conversion mapping for the canonical IEEE 69-bus radial distribution feeder (Baran & Wu 1989) so Grid Horizons can expand beyond 33 buses cleanly in Milestones M3 and M4.",
       "acceptance_criteria": [
-        "docs/benchmarks/IEEE-69-BARAN-WU-1989.md documents exact primary literature citation, system base (12.66 kV), explicit SOURCES.md rights state (CLEARED_REFERENCE, CLEARED_REDISTRIBUTION, REVIEW_REQUIRED, or REJECTED), and topology/unit conventions (69 buses, 68 radial branches).",
+        "docs/benchmarks/IEEE-69-BARAN-WU-1989.md documents the exact primary literature citation and explicit SOURCES.md rights state (CLEARED_REFERENCE, CLEARED_REDISTRIBUTION, REVIEW_REQUIRED, or REJECTED); only when the state is CLEARED_REFERENCE or CLEARED_REDISTRIBUTION does it also document the system base (12.66 kV) and topology/unit conventions (69 buses, 68 radial branches).",
         "Per SOURCES.md, bundle a JSON branch/load fixture under scenarios/benchmarks/ ONLY if the rights state is CLEARED_REDISTRIBUTION; for CLEARED_REFERENCE commit only source identity and published reference bounds (using a clearly labelled synthetic stand-in for loader tests); for REVIEW_REQUIRED or REJECTED record only the source identity, rights state, and blocking rationale without publishing reference bounds or bundling third-party data.",
         "Unit tests validate fixture/stand-in topology connectivity, bus numbering, provenance/rights fields, and positive impedance domains."
       ],
