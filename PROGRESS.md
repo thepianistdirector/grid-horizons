@@ -12,16 +12,19 @@ Last updated: 2026-12-08.
 ## Launch readiness (Q1 · Milestone M1)
 
 - **T1 (PR #7, merged `dd8f1bf`):** Stripped 20 leading spaces from `LICENSE` (`AGPL-3.0` detected by GitHub API), added `.github/review-models.json`, and added Linux Python 3.12 GitHub Actions CI.
-- **T2 (PR #8):** Establish the ambitious 12-month vision and 4-quarter roadmap in `plan/tasks.json` + `tools/render_plan.py` -> `ROADMAP.md`, add `AGENTS.md`, `PROGRESS.md`, `BLOCKERS.md`, and refresh `README.md` and `CONTRIBUTING.md`.
-- **T3 (PR #9 + Issues #10–#19):** Add 10 scoped contributor quests in `tanduna/quests.json` laddering up to M2–M6, add `tools/validate_quests.py` + tests + CI hook, with matching GitHub `quest` / `good first issue` issues already open (#10–#19).
+- **T2 (PR #8, merged `132ae56`):** Establish the ambitious 12-month vision and 4-quarter roadmap in `plan/tasks.json` + `tools/render_plan.py` -> `ROADMAP.md`, add `AGENTS.md`, `PROGRESS.md`, `BLOCKERS.md`, and refresh `README.md` and `CONTRIBUTING.md`.
+- **T3 (PR #9 + Issues #10–#19, merged `a401f78`):** Add 10 scoped contributor quests in `tanduna/quests.json` laddering up to M2–M6, add `tools/validate_quests.py` + tests + CI hook, with matching GitHub `quest` / `good first issue` issues already open (#10–#19).
 
-## Next autonomous build tasks (Q1–Q2 · Milestones M2–M3)
+## Initial foundation task (Q1 · Milestone M2)
 
-- **T4:** Enable Linux and macOS CPython 3.12+ support in `cli.py` and `lab.py` with structured rejection for unsupported platforms/versions and cross-version CI.
-- **T5:** Admit the canonical balanced IEEE 33-bus radial feeder (Baran & Wu 1989) with explicit literature provenance and independent nodal power-balance verification (<1e-12 pu residual).
+- **T4 (PR #20):** Linux and macOS CPython 3.12+ support in `cli.py` and `lab.py`, with structured rejection for unsupported platforms, versions and implementations, and a CI matrix (Linux 3.12/3.13, macOS 3.12). Every later quest and the first-release proof assume a contributor can run the CLI and lab on Linux or macOS. Research study reruns (`research/*/rerun.py`) still use Linux-only CPU affinity calls; quest `GH-Q02` covers macOS study reproduction.
+
+Per the owner's 2026-12-08 stop rule, no further tasks start until the owner resumes the programme. Next candidate: admit the canonical IEEE 33-bus radial feeder (Baran & Wu 1989) with literature provenance and independent nodal power-balance verification.
 
 ## Merged PRs (since 2026-12-08)
 
 | PR | Summary | Merge SHA |
 | --- | --- | --- |
 | [#7](https://github.com/thepianistdirector/grid-horizons/pull/7) | Strip LICENSE leading whitespace and add Linux Python 3.12 CI | `dd8f1bf` |
+| [#8](https://github.com/thepianistdirector/grid-horizons/pull/8) | 12-month vision, quarterly milestones, AGENTS.md and launch docs | `132ae56` |
+| [#9](https://github.com/thepianistdirector/grid-horizons/pull/9) | 10 scoped Tanduna contributor quests, validator and CI check | `a401f78` |

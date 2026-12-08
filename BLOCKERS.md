@@ -2,12 +2,12 @@
 
 Items recorded here require owner (Lucas) action, credentials, external human participation, or a policy decision. Agents continue autonomous roadmap work on unblocked tasks.
 
-## 2026-12-08 — Publish project and quests to tanduna.com via MCP
+## 2026-12-08 — Publish roadmap and quests to tanduna.com
 
 Task/PR: [Issue #6](https://github.com/thepianistdirector/grid-horizons/issues/6)   Branch: `main`
-Blocked on: `tanduna.*` MCP tools are not yet enabled/authenticated in this thread. Once Lucas's root thread signals MCP readiness, the CEO agent will publish the project metadata and `tanduna/quests.json` directly.
-Options: (a) Enable `tanduna.*` MCP access and notify this thread / (b) Import `tanduna/quests.json` manually on tanduna.com.   Recommendation: (a)
-Evidence: Tool catalog in this session contains no `tanduna.*` tools; `STATUS.md` also notes native Tanduna publication remains pending.
+Blocked on: The `tanduna.*` MCP tools are now available and `tanduna.projects.search` finds the public project `grid-horizons` (empty description). But `tanduna.projects.get` and `tanduna.tasks.list` return Cloudflare `Error 1102: Worker exceeded resource limits` (marked non-retryable, owner action required), so the story and task drafts cannot be written safely. Until then, `tanduna/quests.json` (10 validated quests, mirrored as GitHub issues #10–#19) is the ready-to-load source.
+Options: (a) Fix the Tanduna worker limit, then the CEO agent writes the roadmap story and the 10 task drafts via MCP / (b) Import `tanduna/quests.json` manually on tanduna.com.   Recommendation: (a)
+Evidence: MCP calls at 2026-12-08T14:17Z, ray ids `a66c64f0e8e3c803` and `a66c64f3def02031`.
 
 ## 2026-12-08 — External human first-use and qualified power-systems review for v1.0.0 sign-off
 
