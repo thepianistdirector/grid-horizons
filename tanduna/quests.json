@@ -2,6 +2,7 @@
   "schema": "tanduna.quests/v1",
   "project": "grid-horizons",
   "repository": "https://github.com/thepianistdirector/grid-horizons",
+  "roadmap": "ROADMAP.md",
   "license": "AGPL-3.0-only",
   "quests": [
     {
@@ -30,7 +31,7 @@
     },
     {
       "id": "GH-Q02",
-      "title": "Add a one-command manifest smoke verifier for the three v1.0.0rc4 studies",
+      "title": "Add a one-command integrity smoke verifier for the three v1.0.0rc4 studies",
       "milestone": "M2",
       "difficulty": "starter",
       "labels": [
@@ -38,9 +39,9 @@
         "good first issue",
         "documentation"
       ],
-      "objective": "Give third-party reviewers a fast, non-destructive script that checks the three frozen v1.0.0rc4 study packages (research/benchmark, research/policies, research/robustness) for complete manifests, preregistrations, and recorded build identities before running full numerical replays.",
+      "objective": "Give third-party reviewers a fast, non-destructive script that checks the three frozen v1.0.0rc4 study packages (research/benchmark, research/policies, research/robustness) for their exact per-study integrity, identity, and preregistration files before running full numerical replays.",
       "acceptance_criteria": [
-        "tools/verify_research_manifests.py exits 0 and prints a per-study summary when all three study directories have valid manifests, preregistrations, and reports.",
+        "tools/verify_research_manifests.py checks each study's actual integrity and metadata files (benchmark: evidence-sha256.json, preregistration.json, preregistration.sha256, findings.json, report.md; policies: artifact-manifest.json, final-package-integrity.json, identity.json, preregistration.json, findings.json, report.md; robustness: study-checksums.json, runtime-identity.json, preregistration.md, findings.json, report.md) and exits 0 with a per-study summary when valid.",
         "Unit tests verify the script fails cleanly without a traceback when a required study file is missing or malformed in a temporary copy.",
         "Zero files inside research/ are modified by running the verifier."
       ],
@@ -99,18 +100,18 @@
     },
     {
       "id": "GH-Q05",
-      "title": "Author the IEEE 69-bus (Baran & Wu 1989) benchmark admission dossier and fixture",
+      "title": "Author the IEEE 69-bus (Baran & Wu 1989) benchmark admission dossier and rights audit",
       "milestone": "M3",
       "difficulty": "intermediate",
       "labels": [
         "quest",
         "enhancement"
       ],
-      "objective": "Prepare the auditable provenance dossier, unit-conversion mapping, and machine-readable branch/load table for the canonical IEEE 69-bus radial distribution feeder (Baran & Wu 1989) so Grid Horizons can expand beyond 33 buses in Milestone M3/M4.",
+      "objective": "Prepare the auditable provenance dossier, SOURCES.md redistribution-rights determination, unit-conversion mapping, and published reference table for the canonical IEEE 69-bus radial distribution feeder (Baran & Wu 1989) so Grid Horizons can expand beyond 33 buses cleanly in Milestones M3 and M4.",
       "acceptance_criteria": [
-        "docs/benchmarks/IEEE-69-BARAN-WU-1989.md documents exact primary literature citation, system base (12.66 kV), redistribution rights, topology checks (69 buses, 68 radial branches), and published base-case total loss and minimum voltage reference values.",
-        "A machine-readable JSON parameter fixture under scenarios/benchmarks/ validates as a connected radial tree with positive resistances and finite loads.",
-        "Unit tests validate topology connectivity, bus numbering, total active/reactive load sums, and provenance fields."
+        "docs/benchmarks/IEEE-69-BARAN-WU-1989.md documents exact primary literature citation, system base (12.66 kV), explicit SOURCES.md rights state (CLEARED_REDISTRIBUTION, RESTRICTED, or REVIEW_REQUIRED), topology/unit conventions (69 buses, 68 radial branches), and published base-case total loss and minimum voltage reference values.",
+        "Per SOURCES.md, a bundled JSON branch/load fixture under scenarios/benchmarks/ is committed ONLY if the documented rights state is CLEARED_REDISTRIBUTION; otherwise commit only source identity and published reference bounds, or use a clearly labelled synthetic stand-in for loader tests.",
+        "Unit tests validate fixture/stand-in topology connectivity, bus numbering, provenance/rights fields, and positive impedance domains."
       ],
       "scope_paths": [
         "docs/benchmarks/IEEE-69-BARAN-WU-1989.md",
@@ -118,7 +119,7 @@
         "tests/test_ieee69_fixture.py"
       ],
       "test_command": "PYTHONPATH=src python3 -m unittest tests/test_ieee69_fixture.py -v && python3 tools/validate_plan.py",
-      "expected_deliverable": "Pull request with the IEEE 69-bus admission dossier, verified JSON parameter table, and fixture integrity tests."
+      "expected_deliverable": "Pull request with the IEEE 69-bus admission dossier (including explicit SOURCES.md rights state), compliant fixture or reference manifest, and integrity tests."
     },
     {
       "id": "GH-Q06",
@@ -132,8 +133,8 @@
       "objective": "Provide an optional, non-core verification tool that translates a Grid Horizons v2 AC scenario into a pinned pandapower network, solves every interval, and emits a JSON discrepancy report comparing complex bus voltages and line losses without adding any dependency to src/grid_horizons/.",
       "acceptance_criteria": [
         "tools/crosscheck_pandapower.py accepts a Grid Horizons v2 scenario JSON and outputs max voltage magnitude difference (pu), max angle difference (deg), and max active line-loss difference (kW) per policy.",
-        "Core runtime (src/grid_horizons/) stays 100% standard library with zero third-party imports.",
-        "When pandapower is not installed, the script exits cleanly with an actionable install message; unit tests verify schema translation and error handling using mocked/synthetic inputs."
+        "Core runtime (src/grid_horizons/) stays 100% standard library with zero third-party imports; default unit tests stay dependency-free and verify schema translation plus clean missing-dependency messaging.",
+        "The PR proof note includes one opt-in real execution against a pinned pandapower release on a small loaded radial feeder demonstrating agreement within <= 1e-6 pu voltage magnitude, <= 1e-4 deg angle, and <= 1e-4 kW active line loss."
       ],
       "scope_paths": [
         "tools/crosscheck_pandapower.py",
@@ -141,7 +142,7 @@
         "docs/benchmarks/"
       ],
       "test_command": "PYTHONPATH=src python3 -m unittest tests/test_crosscheck_pandapower.py -v",
-      "expected_deliverable": "Pull request adding tools/crosscheck_pandapower.py, discrepancy report schema docs, and unit tests."
+      "expected_deliverable": "Pull request adding tools/crosscheck_pandapower.py, discrepancy report schema docs, dependency-free unit tests, and one opt-in pinned pandapower proof run."
     },
     {
       "id": "GH-Q07",
@@ -174,18 +175,18 @@
         "quest",
         "enhancement"
       ],
-      "objective": "Enable deterministic robustness experiments by generating valid grid-horizons.campaign/v1 sweeps across load scaling, solar scaling, and peak-timing shifts with explicit train/holdout partition labels.",
+      "objective": "Enable deterministic robustness experiments by generating valid grid-horizons.campaign/v1 sweeps across load scaling, solar scaling, and peak-timing shifts alongside a separate checksum-keyed train/holdout split manifest.",
       "acceptance_criteria": [
-        "src/grid_horizons/uncertainty.py deterministically generates a grid-horizons.campaign/v1 payload from a base v2 scenario and explicit perturbation grid + seed.",
-        "Every generated scenario passes ac.validate(), preserves original provenance metadata, and carries an immutable split tag ('explore' or 'holdout').",
-        "Unit tests prove byte-identical determinism for equal seeds and verify that time-shifted profiles preserve total daily energy within 1e-9 kWh where specified."
+        "src/grid_horizons/uncertainty.py deterministically generates a grid-horizons.campaign/v1 payload from a base v2 scenario and explicit perturbation grid + seed, plus a separate split manifest mapping each scenario's canonical SHA-256 checksum to 'explore' or 'holdout'.",
+        "Every generated inline scenario passes ac.validate() without adding extra fields to v2 scenario or provenance objects, and the generator rejects any scenario checksum assigned to both splits.",
+        "Unit tests prove byte-identical determinism for equal seeds, split-leakage rejection, and daily energy preservation within 1e-9 kWh for pure timing shifts."
       ],
       "scope_paths": [
         "src/grid_horizons/uncertainty.py",
         "tests/test_uncertainty.py"
       ],
       "test_command": "PYTHONPATH=src python3 -m unittest tests/test_uncertainty.py -v",
-      "expected_deliverable": "Pull request adding src/grid_horizons/uncertainty.py and determinism/conservation tests in tests/test_uncertainty.py."
+      "expected_deliverable": "Pull request adding src/grid_horizons/uncertainty.py and determinism/split-isolation/conservation tests in tests/test_uncertainty.py."
     },
     {
       "id": "GH-Q09",
@@ -199,8 +200,8 @@
       "objective": "Evaluate single-branch (N-1) outages on radial feeders by cleanly separating energized subtrees from downstream islanded buses, solving the remaining energized network, and explicitly reporting unserved energy instead of hiding disconnected demand.",
       "acceptance_criteria": [
         "src/grid_horizons/outages.py enumerates N-1 single-branch openings on a radial feeder, identifies the exact set of islanded downstream buses, and computes unserved kWh per interval.",
-        "Energized upstream subtrees solve through ac.solve() and undergo independent ac_check equation verification.",
-        "All outputs carry explicit SIMULATION_ONLY_NO_LIVE_CONTROL provenance and unit tests cover root-branch, lateral-branch, and leaf-branch outages."
+        "When at least one energized branch remains, the energized upstream subtree solves through ac.solve() and passes independent ac_check.evaluate() verification; when a root-branch outage leaves zero energized branches, an explicit analytical source-only case reports zero branch flow, zero line loss, and full downstream unserved load without invoking empty-sequence max().",
+        "All outputs carry explicit SIMULATION_ONLY_NO_LIVE_CONTROL provenance and unit tests cover single-root-branch (zero energized branches), lateral-branch, and leaf-branch outages."
       ],
       "scope_paths": [
         "src/grid_horizons/outages.py",

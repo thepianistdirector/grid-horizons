@@ -70,6 +70,18 @@ class QuestValidatorTests(unittest.TestCase):
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("missing required fields", res.stdout + res.stderr)
 
+            bad_unhashable = Path(tmp) / "unhashable.json"
+            d3 = json.loads(json.dumps(data))
+            d3["quests"][0]["difficulty"] = ["starter"]
+            d3["quests"][0]["milestone"] = {"id": "M2"}
+            bad_unhashable.write_text(json.dumps(d3), encoding="utf-8")
+            res = self.run_validator(bad_unhashable)
+            self.assertNotEqual(res.returncode, 0)
+            out = res.stdout + res.stderr
+            self.assertIn("invalid difficulty", out)
+            self.assertIn("invalid milestone", out)
+            self.assertNotIn("Traceback", out)
+
 
 if __name__ == "__main__":
     unittest.main()

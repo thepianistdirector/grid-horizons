@@ -91,10 +91,12 @@ def validate_file(path: Path) -> list[str]:
                 if p.is_absolute() or ".." in p.parts or sp.strip() in {".", ""}:
                     errors.append(f"{qid}: scope path escapes repository: {sp!r}")
 
-        if quest["difficulty"] not in ALLOWED_DIFFICULTIES:
-            errors.append(f"{qid}: invalid difficulty {quest['difficulty']!r}")
-        if quest["milestone"] not in ALLOWED_MILESTONES:
-            errors.append(f"{qid}: invalid milestone {quest['milestone']!r}")
+        difficulty = quest["difficulty"]
+        if not isinstance(difficulty, str) or difficulty not in ALLOWED_DIFFICULTIES:
+            errors.append(f"{qid}: invalid difficulty {difficulty!r}")
+        milestone = quest["milestone"]
+        if not isinstance(milestone, str) or milestone not in ALLOWED_MILESTONES:
+            errors.append(f"{qid}: invalid milestone {milestone!r}")
 
         labels = quest["labels"]
         if (
