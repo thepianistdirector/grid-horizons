@@ -1,6 +1,6 @@
 # Grid Horizons
 
-![A paper-craft neighbourhood at dusk: a substation feeds a glowing branching line to houses with rooftop solar, a home battery and an electric car, while a laptop shows the same feeder as a diagram.](docs/assets/tanduna/cover.png)
+![A paper-craft neighbourhood at dusk: a substation feeds a glowing branching line to houses with rooftop solar, a home battery and an electric car, while a laptop shows the same feeder as a diagram.](docs/assets/tanduna/cover.webp)
 
 Grid Horizons lets anyone test what rooftop solar, electric cars, heat pumps and home batteries will do to a neighbourhood's electricity network, on an ordinary laptop and for free, and get an answer that someone else can check exactly.
 

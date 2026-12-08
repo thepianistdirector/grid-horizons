@@ -1,24 +1,24 @@
 [
   {
-    "file": "cover.png",
+    "file": "cover.webp",
     "altText": "Paper-craft neighbourhood at dusk: a substation feeds a glowing branching power line to houses with rooftop solar, a home battery and an electric car, while a laptop in the foreground shows the same feeder as a diagram.",
     "caption": "Grid Horizons: test what solar, electric cars and batteries do to a neighbourhood network, on any laptop.",
     "cover": true
   },
   {
-    "file": "feeder-check.png",
+    "file": "feeder-check.webp",
     "altText": "A branching feeder drawn as glowing discs on a paper sheet; three discs at the end of a long branch glow red, and a translucent copy above it with a magnifying lens re-checks the red discs.",
     "caption": "Every result is re-checked by a second, independent calculation.",
     "cover": false
   },
   {
-    "file": "workbench.png",
+    "file": "workbench.webp",
     "altText": "A laptop showing an offline report: smooth curves between two dashed limit lines, one dipping below the lower line and marked in red, next to a small sealed archive box.",
     "caption": "An offline report shows exactly where and when a plan breaks a limit.",
     "cover": false
   },
   {
-    "file": "reproduce.png",
+    "file": "reproduce.webp",
     "altText": "Two people at two different laptops see the identical chart, both linked to the same sealed archive box under a folded check mark.",
     "caption": "One archive file per study: anyone can re-run it and get the same numbers.",
     "cover": false

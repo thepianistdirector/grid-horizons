@@ -4,7 +4,7 @@ Illustrative images for Grid Horizons, generated with the Codex CLI's built-in i
 
 All images share one visual language, given at the end of every prompt (the paragraph that starts with "Calm editorial illustration").
 
-## cover.png — Cover
+## cover.webp — Cover
 
 - Pixel size: 1600 × 900
 - Tool: Codex CLI 0.172.0 built-in image_gen
@@ -19,7 +19,7 @@ Wide 16:9 editorial cover, 1920 by 1080. Leave the upper quarter calm and nearly
 Calm editorial illustration in isometric three-quarter view, built from soft layers of cut paper with gently raised edges and subtle paper grain. Deep night-blue background, warm copper-amber glow along power lines and conductors, soft sunflower-yellow on solar panels, muted teal for batteries and storage, small coral-red accents only where a limit is crossed, restrained off-white highlights. Soft volumetric dusk light, no harsh neon. Absolutely no text, pseudo-text, glyphs, letters, numbers, logos, brand marks, watermarks or real people. Screens and cards show only plain lines, bars and curves. Any figures are simple faceless silhouettes seen from behind.
 ```
 
-## feeder-check.png — Independent check of a feeder
+## feeder-check.webp — Independent check of a feeder
 
 - Pixel size: 1536 × 672
 - Tool: Codex CLI 0.172.0 built-in image_gen
@@ -34,7 +34,7 @@ Landscape 3:2. A diagram-like paper illustration lying on a plain wooden study t
 Calm editorial illustration in isometric three-quarter view, built from soft layers of cut paper with gently raised edges and subtle paper grain. Deep night-blue background, warm copper-amber glow along power lines and conductors, soft sunflower-yellow on solar panels, muted teal for batteries and storage, small coral-red accents only where a limit is crossed, restrained off-white highlights. Soft volumetric dusk light, no harsh neon. Absolutely no text, pseudo-text, glyphs, letters, numbers, logos, brand marks, watermarks or real people. Screens and cards show only plain lines, bars and curves. Any figures are simple faceless silhouettes seen from behind.
 ```
 
-## workbench.png — Offline report
+## workbench.webp — Offline report
 
 - Pixel size: 1536 × 1024
 - Tool: Codex CLI 0.172.0 built-in image_gen
@@ -49,7 +49,7 @@ Landscape 3:2. A close illustrative interface mock sculpted from paper: a laptop
 Calm editorial illustration in isometric three-quarter view, built from soft layers of cut paper with gently raised edges and subtle paper grain. Deep night-blue background, warm copper-amber glow along power lines and conductors, soft sunflower-yellow on solar panels, muted teal for batteries and storage, small coral-red accents only where a limit is crossed, restrained off-white highlights. Soft volumetric dusk light, no harsh neon. Absolutely no text, pseudo-text, glyphs, letters, numbers, logos, brand marks, watermarks or real people. Screens and cards show only plain lines, bars and curves. Any figures are simple faceless silhouettes seen from behind.
 ```
 
-## reproduce.png — Same result on two machines
+## reproduce.webp — Same result on two machines
 
 - Pixel size: 1536 × 1024
 - Tool: Codex CLI 0.172.0 built-in image_gen
