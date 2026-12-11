@@ -54,3 +54,77 @@ class ACLabTests(unittest.TestCase):
    self.assertEqual((d/'a'/'baseline.json').read_bytes(),(d/'b'/'baseline.json').read_bytes())
    (d/'b'/'baseline.json').write_text('{}')
    with self.assertRaises(ValueError):verify(d/'b')
+
+
+class TrajectoryExport(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.study = Path(temporary.name) / 'study'
+        self.destination = Path(temporary.name) / 'csv'
+        self.scenario = ac.example(steps=24)
+
+    def invoke(self, expected=0):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from grid_horizons import lab
+
+        with redirect_stdout(StringIO()) as output:
+            result = lab.main(['export-csv', str(self.study), '--output', str(self.destination)])
+        self.assertEqual(result, expected)
+        return json.loads(output.getvalue())
+
+    def rows(self, filename):
+        import csv
+        with (self.destination / filename).open(newline='') as stream:
+            return list(csv.reader(stream))
+
+    def test_export_verified_values_and_preserve_input(self):
+        run(self.scenario, self.study)
+        original = {p.name: p.read_bytes() for p in self.study.iterdir()}
+        summary = json.loads(original['summary.json'])
+        response = self.invoke()
+        self.assertEqual(response['scenario_sha256'], json.loads(original['manifest.json'])['scenario_sha256'])
+        self.assertEqual(original, {p.name: p.read_bytes() for p in self.study.iterdir()})
+        self.assertEqual(len(list(self.destination.iterdir())), 8)
+        for policy in summary['policies']:
+            name = policy['policy']
+            self.assertEqual(response['states'][name], policy['state'])
+            voltage = self.rows(name + '-voltage.csv')
+            loading = self.rows(name + '-loading.csv')
+            self.assertEqual(voltage[0], ['interval', 'dt_hours', 'state', 'bus', 'voltage_pu'])
+            self.assertEqual(loading[0], ['interval', 'dt_hours', 'state', 'parent', 'child', 'loading_ratio'])
+            self.assertEqual(len(voltage), 1 + 24 * 13)
+            self.assertEqual(len(loading), 1 + 24 * 12)
+            for t, row in enumerate(policy['intervals']):
+                prefix = [str(t), str(row['dt_hours']), policy['state']]
+                for bus, value in enumerate(row['voltage_pu']):
+                    self.assertEqual(voltage[1 + t * 13 + bus], prefix + [str(bus), str(value)])
+                for i, value in enumerate(row['branch_loading']):
+                    edge = self.scenario['branches'][i]
+                    self.assertEqual(loading[1 + t * 12 + i],
+                                     prefix + [str(edge['parent']), str(edge['child']), str(value)])
+
+    def test_reject_missing_corrupt_nested_and_existing(self):
+        self.invoke(2)
+        self.assertFalse(self.destination.exists())
+        run(self.scenario, self.study)
+        outside = self.destination
+        self.destination = self.study / 'subdir' / 'csv'
+        self.invoke(2)
+        self.assertFalse((self.study / 'subdir').exists())
+        self.destination = outside
+        self.destination.mkdir()
+        self.invoke(2)
+        self.assertEqual(list(outside.iterdir()), [])
+        self.destination = outside / 'new'
+        (self.study / 'baseline.json').write_text('{}')
+        self.invoke(2)
+        self.assertFalse(self.destination.exists())
+
+    def test_failed_solve_has_no_exported_samples(self):
+        self.scenario['solver']['max_iterations'] = 1
+        run(self.scenario, self.study)
+        self.assertEqual(self.invoke()['states']['baseline'], 'FAILED_SOLVER')
+        self.assertEqual(len(self.rows('baseline-voltage.csv')), 1)
+        self.assertEqual(len(self.rows('baseline-loading.csv')), 1)

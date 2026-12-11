@@ -88,6 +88,35 @@ def export(path,output):
             if p.is_file(): z.write(p,p.name)
 
 
+def export_csv(path, output):
+    """Write one pair of long-form tables per policy after full verification."""
+    summary = verify(path)
+    if output.resolve().is_relative_to(path.resolve()):
+        raise ValueError('CSV destination must be outside the study')
+    scenario = read(path / 'scenario.json')
+    states = {p['policy']: p['state'] for p in summary['policies']}
+    if 'INVALID_RESULT' in states.values():
+        raise ValueError('cannot export an invalid evaluation')
+    output.mkdir(parents=True, exist_ok=False)
+    for policy in summary['policies']:
+        name = policy['policy']
+        with ((output / f'{name}-voltage.csv').open('x', newline='', encoding='utf-8') as buses,
+              (output / f'{name}-loading.csv').open('x', newline='', encoding='utf-8') as lines):
+            voltage = csv.writer(buses)
+            loading = csv.writer(lines)
+            voltage.writerow(['interval', 'dt_hours', 'state', 'bus', 'voltage_pu'])
+            loading.writerow(['interval', 'dt_hours', 'state', 'parent', 'child', 'loading_ratio'])
+            # Failed and cancelled attempts retain headers only. Never export raw prefixes.
+            for row in policy['intervals']:
+                prefix = [row['interval'], row['dt_hours'], policy['state']]
+                for bus, value in enumerate(row['voltage_pu']):
+                    voltage.writerow([*prefix, bus, value])
+                for branch, ratio in zip(scenario['branches'], row['branch_loading'], strict=True):
+                    loading.writerow([*prefix, branch['parent'], branch['child'], ratio])
+    return dict(state='EXPORTED_CSV', path=str(output), states=states,
+                scenario_sha256=sha(data_bytes(scenario)))
+
+
 def import_study(archive,output):
     with zipfile.ZipFile(archive) as z:
         entries=z.infolist()
@@ -104,6 +133,9 @@ def main(argv):
     p=argparse.ArgumentParser(prog='grid-horizons lab',description='Offline AC feeder laboratory; original synthetic data only')
     sub=p.add_subparsers(dest='command',required=True)
     e=sub.add_parser('example');e.add_argument('--output',type=Path,required=True);e.add_argument('--seed',type=int,default=17);e.add_argument('--steps',type=int,choices=(24,48,96,288,480),default=96)
+    tables = sub.add_parser('export-csv', help='Export verified bus voltages and branch loading ratios')
+    tables.add_argument('study', type=Path)
+    tables.add_argument('--output', type=Path, required=True, help='New directory outside the study')
     for name in ('validate','run'):
         c=sub.add_parser(name);c.add_argument('scenario',type=Path)
         if name=='run': c.add_argument('--output',type=Path,required=True);c.add_argument('--stop-after',type=int)
@@ -132,6 +164,8 @@ def main(argv):
                 if m['identity']!=identity() or m['scenario_sha256']!=sha(data_bytes(s)): raise ValueError('interrupted manifest mismatch')
             result=run(read(a.study/'scenario.json'),a.output)
             # Explicit new directory is the new attempt. Original evidence is never changed.
+        elif a.command == 'export-csv':
+            result = export_csv(a.study, a.output)
         elif a.command=='export': export(a.study,a.output);result=dict(state='EXPORTED',path=str(a.output))
         elif a.command=='import': result=import_study(a.archive,a.output)
         else:
