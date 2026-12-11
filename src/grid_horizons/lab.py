@@ -112,11 +112,18 @@ def main(argv):
         if name!='verify': c.add_argument('--output',type=Path,required=True)
     c=sub.add_parser('import');c.add_argument('archive',type=Path);c.add_argument('--output',type=Path,required=True)
     c=sub.add_parser('campaign');c.add_argument('spec',type=Path);c.add_argument('--output',type=Path,required=True)
+    comparison = sub.add_parser('diff', help='Compare inputs and evaluated policy metrics of two verified studies')
+    comparison.add_argument('before', type=Path)
+    comparison.add_argument('after', type=Path)
     sub.add_parser('identity')
     a=p.parse_args(argv)
     try:
         if sys.platform not in ('linux','darwin') or sys.implementation.name!='cpython' or sys.version_info[:2]<(3,12): raise ValueError('supported environment: Linux or macOS CPython 3.12+')
         if a.command=='identity': result=identity()
+        elif a.command == 'diff':
+            from .study_diff import compare
+            print(json.dumps(compare(a.before, a.after), indent=2, allow_nan=False))
+            return 0
         elif a.command=='example':
             s=ac.validate(ac.example(seed=a.seed,steps=a.steps));write(a.output,s);result=dict(state='EXAMPLE_WRITTEN',path=str(a.output))
         elif a.command=='validate': ac.validate(read(a.scenario));result=dict(state='VALIDATED_INPUT')

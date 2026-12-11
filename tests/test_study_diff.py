@@ -1,0 +1,93 @@
+"""Compare verified studies through the same command used in class."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from grid_horizons import ac, lab
+
+
+class StudyDiff(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.left = self.root / 'before'
+        self.right = self.root / 'after'
+        self.reference = lab.run(ac.example(), self.left)
+
+    def compare(self, expected=0):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            code = lab.main(['diff', str(self.left), str(self.right)])
+        self.assertEqual(code, expected)
+        return json.loads(output.getvalue())
+
+    def test_same_experiment_ignores_wall_time(self):
+        lab.run(ac.example(), self.right)
+        report = self.compare()
+        self.assertEqual(report['message'], 'no differences')
+        self.assertEqual(report['inputs'], [])
+        self.assertEqual(report['policies']['baseline']['delta']['total_loss_kwh'], 0)
+
+    def test_limit_changes_feasibility_without_changing_loss(self):
+        other = ac.example()
+        other['branches'][0]['current_limit_pu'] = .95
+        lab.run(other, self.right)
+        report = self.compare()
+        self.assertEqual(report['inputs'], [
+            dict(path='branches[0].current_limit_pu', before=.9, after=.95)])
+        baseline = report['policies']['baseline']
+        self.assertEqual(baseline['before']['state'], 'COMPLETED_INFEASIBLE')
+        self.assertEqual(baseline['after']['state'], 'COMPLETED_VALID')
+        self.assertEqual(baseline['before']['first_violation']['interval'], 73)
+        self.assertAlmostEqual(baseline['before']['first_violation']['value'], 1.012215, places=6)
+        self.assertIsNone(baseline['after']['first_violation'])
+        self.assertEqual(baseline['delta']['total_loss_kwh'], 0)
+        self.assertLess(baseline['delta']['max_loading'], 0)
+        self.assertEqual(report['before']['ranking'], [])
+        self.assertEqual(report['after']['ranking'][0], 'tap')
+        self.assertEqual(report['before']['solver']['tolerance'], 1e-10)
+
+    def test_scaled_load_matches_by_policy_id(self):
+        other = ac.example(load_scale=.8)
+        other['policies'].reverse()
+        result = lab.run(other, self.right)
+        report = self.compare()
+        self.assertIn('load_kw[0][1]', [x['path'] for x in report['inputs']])
+        for metric in ('min_voltage_pu', 'max_voltage_pu', 'total_loss_kwh'):
+            expected = result['policies'][-1]['metrics'][metric] - self.reference['policies'][0]['metrics'][metric]
+            self.assertEqual(report['policies']['baseline']['delta'][metric], expected)
+
+    def test_failed_and_unmatched_policies_are_not_zero(self):
+        other = ac.example()
+        other['solver']['max_iterations'] = 1
+        other['policies'][1]['id'] = 'new'
+        lab.run(other, self.right)
+        policies = self.compare()['policies']
+        self.assertIsNone(policies['storage']['after'])
+        self.assertIsNone(policies['new']['before'])
+        failed = policies['baseline']['after']
+        self.assertEqual(failed['state'], 'FAILED_SOLVER')
+        self.assertEqual(failed['failed_interval'], 0)
+        self.assertIn('budget', failed['error'])
+        for item in policies.values():
+            self.assertIsNone(item['delta'])
+
+    def test_cancelled_attempt_does_not_match_a_full_run(self):
+        lab.run(ac.example(), self.right, stop_after=5)
+        result = self.compare()
+        self.assertNotEqual(result['message'], 'no differences')
+        self.assertIsNone(result['policies']['baseline']['delta'])
+
+    def test_no_partial_comparison_from_unverified_inputs(self):
+        lab.run(ac.example(), self.right)
+        for path in (self.left, self.right):
+            record = path / 'baseline.json'
+            original = record.read_bytes()
+            record.write_bytes(original + b' ')
+            report = self.compare(2)
+            self.assertEqual(report['state'], 'REJECTED')
+            self.assertNotIn('policies', report)
+            record.write_bytes(original)
