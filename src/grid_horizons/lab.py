@@ -51,6 +51,25 @@ def run(s,out,stop_after=None):
     return summary
 
 
+def verify_policy(s, p, record):
+    if record['policy']!=p['id']: raise ValueError('policy binding mismatch')
+    if record['raw']['state']=='SOLVED':
+        ev=evaluate(s,p,record['raw'])
+        if ev!=record['evaluation']: raise ValueError('independent evaluation mismatch')
+    else:
+        if record['raw']['state'] not in ('CANCELLED','FAILED_SOLVER'): raise ValueError('unknown failure state')
+        ev=dict(state=record['raw']['state'],error=record['raw'].get('error'),metrics={},violations=[],invalid=[],intervals=[])
+        if ev!=record['evaluation']: raise ValueError('failure evaluation mismatch')
+    return ev
+
+
+def verified_ranking(evaluations):
+    eligible = [p for p in evaluations if p['state'] == 'COMPLETED_VALID']
+    if not any(p['policy'] == 'baseline' for p in eligible):
+        return []
+    return [p['policy'] for p in sorted(eligible, key=lambda p: p['metrics']['total_loss_kwh'])]
+
+
 def verify(path):
     hashes=read(path/'checksums.json')
     if not isinstance(hashes,dict) or not hashes: raise ValueError('invalid checksums')
@@ -65,18 +84,10 @@ def verify(path):
     evaluations=[]
     for p in s['policies']:
         record=read(path/(p['id']+'.json'))
-        if record['policy']!=p['id']: raise ValueError('policy binding mismatch')
-        if record['raw']['state']=='SOLVED':
-            ev=evaluate(s,p,record['raw'])
-            if ev!=record['evaluation']: raise ValueError('independent evaluation mismatch')
-        else:
-            if record['raw']['state'] not in ('CANCELLED','FAILED_SOLVER'): raise ValueError('unknown failure state')
-            ev=dict(state=record['raw']['state'],error=record['raw'].get('error'),metrics={},violations=[],invalid=[],intervals=[])
-            if ev!=record['evaluation']: raise ValueError('failure evaluation mismatch')
+        ev = verify_policy(s, p, record)
         evaluations.append(dict(policy=p['id'],**ev))
     if summary['policies']!=evaluations or summary['name']!=s['name']: raise ValueError('summary mismatch')
-    base=next(x for x in evaluations if x['policy']=='baseline')
-    ranking=[x['policy'] for x in sorted([x for x in evaluations if x['state']=='COMPLETED_VALID'],key=lambda x:x['metrics']['total_loss_kwh'])] if base['state']=='COMPLETED_VALID' else []
+    ranking = verified_ranking(evaluations)
     if ranking!=summary['ranking']: raise ValueError('ranking mismatch')
     return summary
 
@@ -110,6 +121,11 @@ def main(argv):
     for name in ('verify','rerun','resume','export'):
         c=sub.add_parser(name);c.add_argument('study',type=Path)
         if name!='verify': c.add_argument('--output',type=Path,required=True)
+        else: c.add_argument('--explain', action='store_true', help='List independent verification failures')
+    for name, argument in [('describe', 'scenario'), ('explain', 'study')]:
+        command = sub.add_parser(name)
+        command.add_argument(argument, type=Path)
+        command.add_argument('--json', action='store_true')
     c=sub.add_parser('import');c.add_argument('archive',type=Path);c.add_argument('--output',type=Path,required=True)
     c=sub.add_parser('campaign');c.add_argument('spec',type=Path);c.add_argument('--output',type=Path,required=True)
     sub.add_parser('identity')
@@ -123,7 +139,25 @@ def main(argv):
         elif a.command=='run':
             if a.stop_after is not None and a.stop_after<0: raise ValueError('stop-after must be nonnegative')
             result=run(read(a.scenario),a.output,a.stop_after)
-        elif a.command=='verify': result=verify(a.study)
+        elif a.command in ('describe', 'explain'):
+            from . import explain
+            if a.command == 'describe':
+                report = explain.describe(read(a.scenario))
+            else:
+                report = explain.explain(a.study)
+            print(json.dumps(report, indent=2, allow_nan=False) if a.json else explain.render(report))
+            return 0
+        elif a.command=='verify':
+            if not a.explain:
+                result = verify(a.study)
+            else:
+                from . import explain
+                try:
+                    result = verify(a.study)
+                except explain.READ_ERRORS as exc:
+                    failures = explain.diagnose(a.study, exc)
+                    print(json.dumps(dict(state='REJECTED', failures=failures), indent=2))
+                    return 2
         elif a.command in ('rerun','resume'):
             try: verify(a.study)
             except FileNotFoundError:

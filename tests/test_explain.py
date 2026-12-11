@@ -1,0 +1,111 @@
+"""Check explanations against source records and independent verification."""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from grid_horizons import ac, lab
+
+
+class ExplainTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.study = Path(tmp.name) / 'study'
+        self.scenario = ac.example()
+
+    def cli(self, *args, expected=0):
+        with redirect_stdout(StringIO()) as output:
+            code = lab.main(list(map(str, args)))
+        self.assertEqual(code, expected, output.getvalue())
+        return output.getvalue()
+
+    def rewrite(self, name, record):
+        path = self.study / name
+        path.write_bytes(lab.data_bytes(record))
+        index = self.study / 'checksums.json'
+        hashes = lab.read(index)
+        hashes[name] = lab.sha(path.read_bytes())
+        index.write_bytes(lab.data_bytes(hashes))
+
+    def test_describe(self):
+        lab.run(self.scenario, self.study)
+        path = self.study / 'scenario.json'
+        self.assertIn('13 buses', self.cli('describe', path))
+        info = json.loads(self.cli('describe', path, '--json'))
+        self.assertEqual(info['branches'], self.scenario['branches'])
+        self.assertEqual(info['storage'], self.scenario['storage'])
+        self.assertEqual(info['solver'], self.scenario['solver'])
+        for key in ('load_kw', 'solar_kw'):
+            self.assertEqual(info['peak_' + key], max(map(sum, self.scenario[key])))
+        self.assertEqual(info['longest_path']['buses'], [0, 1, 2, 5, 6, 7])
+        self.assertAlmostEqual(info['longest_path']['x_pu'], .02)
+
+    def test_first_overload(self):
+        summary = lab.run(self.scenario, self.study)
+        info = json.loads(self.cli('explain', self.study, '--json'))
+        self.assertEqual(info['ranking'], summary['ranking'])
+        for actual, expected in zip(info['policies'], summary['policies'], strict=True):
+            self.assertEqual(actual['metrics'], expected['metrics'])
+        first = info['policies'][0]['first_violation']
+        self.assertEqual(first['value'], summary['policies'][0]['violations'][0]['value'])
+        self.assertEqual((first['bus'], first['limit'], first['interval']), (1, 1, 73))
+        self.assertEqual(first['current_limit_pu'], .9)
+        text = self.cli('explain', self.study)
+        for label in ('branch 0-1', 'interval 73', 'kWh', '1e-10', 'no ranking'):
+            self.assertIn(label, text)
+        self.assertEqual(self.cli('verify', self.study), self.cli('verify', self.study, '--explain'))
+
+    def test_voltage(self):
+        self.scenario['voltage_limits_pu'] = [.999, 1.01]
+        lab.run(self.scenario, self.study)
+        baseline = json.loads(self.cli('explain', self.study, '--json'))['policies'][0]
+        self.assertEqual(baseline['first_violation']['limit'], .999)
+        self.assertEqual(baseline['first_violation']['unit'], 'pu')
+
+    def test_unresolved_is_not_infeasible(self):
+        self.scenario['solver']['max_iterations'] = 1
+        lab.run(self.scenario, self.study)
+        text = self.cli('explain', self.study)
+        self.assertIn('FAILED_SOLVER', text)
+        self.assertIn('interval 0', text)
+        self.assertNotIn('loss 0', text)
+
+    def test_multiple_failures_and_regular_verify(self):
+        lab.run(self.scenario, self.study)
+        for name in ('report.html', 'feasibility.csv'):
+            (self.study / name).write_text('changed')
+        errors = json.loads(self.cli('verify', '--explain', self.study, expected=2))['failures']
+        self.assertEqual({e['file'] for e in errors}, {'report.html', 'feasibility.csv'})
+        for error in errors:
+            self.assertEqual(error['actual'], lab.sha(b'changed'))
+            self.assertNotEqual(error['expected'], error['actual'])
+            self.assertTrue(error['likely_cause'])
+        self.assertNotIn('failures', json.loads(self.cli('verify', self.study, expected=2)))
+        self.assertEqual(json.loads(self.cli('explain', self.study, expected=2))['state'], 'REJECTED')
+
+    def test_rehashed_build_and_policy_mismatches(self):
+        lab.run(self.scenario, self.study)
+        manifest = lab.read(self.study / 'manifest.json')
+        manifest['identity']['build']['implementation_sha256'] = 'other'
+        self.rewrite('manifest.json', manifest)
+        for name in ('baseline.json', 'storage.json'):
+            record = lab.read(self.study / name)
+            record['evaluation']['metrics']['total_loss_kwh'] += 1
+            self.rewrite(name, record)
+        errors = json.loads(self.cli('verify', self.study, '--explain', expected=2))['failures']
+        self.assertEqual({e['file'] for e in errors}, {'manifest.json', 'baseline.json', 'storage.json'})
+
+    def test_terminal_energy(self):
+        self.scenario['policies'][1]['dispatch_kw'][0] = 1
+        lab.run(self.scenario, self.study)
+        issue = json.loads(self.cli('explain', self.study, '--json'))['policies'][1]['first_violation']
+        self.assertEqual((issue['interval'], issue['unit'], issue['limit']), ('terminal', 'kWh', 1e-6))
+
+    def test_malformed_index_is_a_failed_check(self):
+        lab.run(self.scenario, self.study)
+        (self.study / 'checksums.json').write_text('[]')
+        errors = json.loads(self.cli('verify', self.study, '--explain', expected=2))['failures']
+        self.assertEqual(errors[0]['file'], 'checksums.json')
