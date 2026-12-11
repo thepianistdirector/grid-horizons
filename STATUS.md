@@ -1,3 +1,7 @@
+# Delivery as of 11 December 2026
+
+The [RC4 prerelease](docs/v1/PUBLICATION-RECEIPT.md) is public. Source supports Linux and macOS on CPython 3.12+. The [contributor board](https://tanduna.com/projects/grid-horizons) shows 50 open quests across three publications. The separate 255-task programme has no verified native mapping. External first-use and qualified review remain open [release gates](BLOCKERS.md). The dated snapshots below preserve earlier access and approval states.
+
 # Current delivery state — 2026-09-08
 
 **Grid Horizons 1.0.0rc4, packaging revision 2, is publicly released and verified.** [Download the prerelease](https://github.com/thepianistdirector/grid-horizons/releases/tag/v1.0.0rc4). Lucas approved the exact candidate; the tag points to `ab9d4c8b4f753abc0ea21456e4186dcc54901d9d`. All 14 release assets were downloaded without authentication and matched their approved byte counts and SHA-256 hashes. The downloaded application passed all 22 workflow/failure/recovery checks in a fresh venv and directory on the same Linux host. This is not a separate-machine or human test. [Publication receipt](docs/v1/PUBLICATION-RECEIPT.md).

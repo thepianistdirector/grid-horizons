@@ -2,107 +2,250 @@
   "schemaVersion": 1,
   "project": "grid-horizons",
   "quarter": "Q1 · Dec 2026–Feb 2027",
-  "note": "Wave grouping for the quarter's quests, applied on Tanduna in one re-plan step once quest editing and re-plan are available. Quest IDs match ROADMAP.md.",
+  "note": "Proposed demo order for the 50 active quests observed on 2026-12-11. Dates are reading windows. Preserve the 13 published wave identities and check live claims. Prerequisites include four explicit cross-plan gates from the briefs.",
   "waves": [
     {
-      "name": "Wave 1 · Dec 8–21: A newcomer runs a first study in ten minutes",
+      "name": "Demo 1 · Find the first overload",
       "start": "2026-12-08",
       "end": "2026-12-21",
-      "outcome": "A newcomer on Linux or macOS follows one page from download to an opened report, every input error says what to fix, and their first contribution has a clear path.",
+      "outcome": "Change one branch limit. Reopen the report, locate the first failing interval and explain why the ranking disappears.",
       "quests": [
-        "GH-Q11",
-        "GH-Q12",
-        "GH-Q13",
+        "GH-Q63",
         "GH-Q14",
-        "GH-Q15",
-        "GH-Q16",
-        "GH-Q51",
-        "GH-Q52",
-        "GH-Q53"
+        "GH-Q20",
+        "GH-Q04",
+        "GH-Q64",
+        "GH-Q65",
+        "GH-Q67"
       ]
     },
     {
-      "name": "Wave 2 · Dec 22–Jan 4: Every published result re-checks with one command",
+      "name": "Demo 2 · Replay a day",
       "start": "2026-12-22",
       "end": "2027-01-04",
-      "outcome": "Anyone runs one command and gets a pass or fail for each published study, and CI proves Linux and macOS produce the same results.",
+      "outcome": "Recheck the three frozen packages and compare the same seeded day across builds. Separate a file mismatch from a different physical assumption.",
       "quests": [
-        "GH-Q17",
-        "GH-Q18",
-        "GH-Q19",
-        "GH-Q20",
-        "GH-Q21",
-        "GH-Q22",
-        "GH-Q54",
-        "GH-Q55"
+        "GH-Q66",
+        "GH-Q68",
+        "GH-Q69",
+        "GH-Q71",
+        "GH-Q72",
+        "GH-Q73",
+        "GH-Q08"
       ]
     },
     {
-      "name": "Wave 3 · Jan 5–18: Public feeders can be described honestly",
+      "name": "Demo 3 · Admit a feeder",
       "start": "2027-01-05",
       "end": "2027-01-18",
-      "outcome": "The lab accepts a feeder taken from a public source, records its citation and rights state, refuses data whose rights do not allow the use, and imports feeders from plain tables.",
+      "outcome": "Convert a small table, reject an uncleared copy and keep v2 checksums fixed while testing longer and larger cases.",
       "quests": [
-        "GH-Q23",
-        "GH-Q24",
-        "GH-Q25",
-        "GH-Q26",
-        "GH-Q27",
-        "GH-Q28",
-        "GH-Q56",
-        "GH-Q57",
-        "GH-Q62"
+        "GH-Q75",
+        "GH-Q05",
+        "GH-Q76",
+        "GH-Q78",
+        "GH-Q74",
+        "GH-Q77",
+        "GH-Q93",
+        "GH-Q79",
+        "GH-Q80",
+        "GH-Q70"
       ]
     },
     {
-      "name": "Wave 4 · Jan 19–Feb 1: The IEEE 33-bus feeder runs end to end",
+      "name": "Demo 4 · Explain the binding constraint",
       "start": "2027-01-19",
       "end": "2027-02-01",
-      "outcome": "A user runs the IEEE 33-bus feeder (or a labelled stand-in plus a loader for their own copy), its base case matches the published numbers, and they can see how much solar it takes.",
+      "outcome": "Bracket a solar limit on a rights-cleared case or a labelled substitute. Reconcile losses, stored energy, heating and device actions.",
       "quests": [
-        "GH-Q29",
-        "GH-Q30",
-        "GH-Q31",
-        "GH-Q32",
-        "GH-Q33",
-        "GH-Q34",
-        "GH-Q58",
-        "GH-Q59"
+        "GH-Q81",
+        "GH-Q07",
+        "GH-Q82",
+        "GH-Q83",
+        "GH-Q84",
+        "GH-Q85",
+        "GH-Q86"
       ]
     },
     {
-      "name": "Wave 5 · Feb 2–15: Independent engines agree with the lab",
+      "name": "Demo 5 · Compare independent calculations",
       "start": "2027-02-02",
       "end": "2027-02-15",
-      "outcome": "Results on the example feeder and the IEEE 33-bus feeder are checked against independent open-source engines, with every gap published in one shared format and every tolerance justified.",
+      "outcome": "Publish signed differences and failed intervals against pinned engines. Distinguish a balanced control from phase-specific evidence.",
       "quests": [
-        "GH-Q35",
-        "GH-Q37",
-        "GH-Q60",
-        "GH-Q36",
-        "GH-Q38",
-        "GH-Q39",
-        "GH-Q40",
-        "GH-Q61"
+        "GH-Q06",
+        "GH-Q87",
+        "GH-Q88",
+        "GH-Q89",
+        "GH-Q90",
+        "GH-Q91",
+        "GH-Q92",
+        "GH-Q94"
       ]
     },
     {
-      "name": "Wave 6 · Feb 16–Mar 1: Bigger feeders and a release anyone can verify",
+      "name": "Demo 6 · Challenge a result",
       "start": "2027-02-16",
       "end": "2027-03-01",
-      "outcome": "Feeders up to 150 buses run with a measured time budget, the 69-bus and SimBench cases are admitted or clearly blocked, and a release candidate can be verified with one command.",
+      "outcome": "Compare locked days and synthetic outages at equal budgets. Replay the archive, including infeasible and unresolved cases.",
       "quests": [
-        "GH-Q41",
-        "GH-Q43",
-        "GH-Q44",
-        "GH-Q45",
-        "GH-Q42",
-        "GH-Q46",
-        "GH-Q48",
-        "GH-Q49",
-        "GH-Q50",
-        "GH-Q47"
+        "GH-Q09",
+        "GH-Q10",
+        "GH-Q95",
+        "GH-Q96",
+        "GH-Q97",
+        "GH-Q98",
+        "GH-Q99",
+        "GH-Q100",
+        "GH-Q101",
+        "GH-Q102",
+        "GH-Q103"
       ]
     }
-  ]
+  ],
+  "prerequisites": {
+    "GH-Q04": [],
+    "GH-Q05": [],
+    "GH-Q06": [],
+    "GH-Q07": [],
+    "GH-Q08": [],
+    "GH-Q09": [],
+    "GH-Q10": [],
+    "GH-Q14": [],
+    "GH-Q20": [],
+    "GH-Q63": [],
+    "GH-Q64": [],
+    "GH-Q65": [],
+    "GH-Q66": [],
+    "GH-Q67": [],
+    "GH-Q68": [],
+    "GH-Q69": [],
+    "GH-Q70": [
+      "GH-Q74",
+      "GH-Q66"
+    ],
+    "GH-Q71": [],
+    "GH-Q72": [],
+    "GH-Q73": [],
+    "GH-Q74": [
+      "GH-Q75",
+      "GH-Q66"
+    ],
+    "GH-Q75": [],
+    "GH-Q76": [
+      "GH-Q75"
+    ],
+    "GH-Q77": [
+      "GH-Q74"
+    ],
+    "GH-Q78": [
+      "GH-Q75",
+      "GH-Q76"
+    ],
+    "GH-Q79": [
+      "GH-Q75",
+      "GH-Q77",
+      "GH-Q93"
+    ],
+    "GH-Q80": [
+      "GH-Q74",
+      "GH-Q66"
+    ],
+    "GH-Q81": [
+      "GH-Q76",
+      "GH-Q77"
+    ],
+    "GH-Q82": [
+      "GH-Q74",
+      "GH-Q66"
+    ],
+    "GH-Q83": [
+      "GH-Q80",
+      "GH-Q66"
+    ],
+    "GH-Q84": [
+      "GH-Q74",
+      "GH-Q66"
+    ],
+    "GH-Q85": [
+      "GH-Q74",
+      "GH-Q66"
+    ],
+    "GH-Q86": [
+      "GH-Q81"
+    ],
+    "GH-Q87": [],
+    "GH-Q88": [
+      "GH-Q87"
+    ],
+    "GH-Q89": [
+      "GH-Q87",
+      "GH-Q88",
+      "GH-Q81"
+    ],
+    "GH-Q90": [
+      "GH-Q74",
+      "GH-Q93"
+    ],
+    "GH-Q91": [
+      "GH-Q78",
+      "GH-Q90",
+      "GH-Q77",
+      "GH-Q93"
+    ],
+    "GH-Q92": [
+      "GH-Q87",
+      "GH-Q91"
+    ],
+    "GH-Q93": [
+      "GH-Q74",
+      "GH-Q64"
+    ],
+    "GH-Q94": [
+      "GH-Q93",
+      "GH-Q77"
+    ],
+    "GH-Q95": [
+      "GH-Q80",
+      "GH-Q71",
+      "GH-Q72",
+      "GH-Q73"
+    ],
+    "GH-Q96": [
+      "GH-Q70",
+      "GH-Q66"
+    ],
+    "GH-Q97": [
+      "GH-Q70",
+      "GH-Q72",
+      "GH-Q66"
+    ],
+    "GH-Q98": [
+      "GH-Q86",
+      "GH-Q08"
+    ],
+    "GH-Q99": [
+      "GH-Q74",
+      "GH-Q09"
+    ],
+    "GH-Q100": [
+      "GH-Q69",
+      "GH-Q80"
+    ],
+    "GH-Q101": [
+      "GH-Q100",
+      "GH-Q10"
+    ],
+    "GH-Q102": [
+      "GH-Q81",
+      "GH-Q70",
+      "GH-Q96",
+      "GH-Q80",
+      "GH-Q10"
+    ],
+    "GH-Q103": [
+      "GH-Q66",
+      "GH-Q68"
+    ]
+  }
 }
