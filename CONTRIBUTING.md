@@ -1,11 +1,13 @@
 # Contributing to Grid Horizons
 
-Welcome! Grid Horizons is an offline, auditable energy-system simulation laboratory licensed under **AGPL-3.0-only**. Whether you are an electrical engineering researcher, student, or scientific Python developer, there are two easy ways to contribute:
+## Your first contribution
 
-1. **Pick a scoped quest:** Browse [open `quest` issues on GitHub](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (including [`good first issue`](https://github.com/thepianistdirector/grid-horizons/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)) for small, self-contained tasks with explicit acceptance criteria and test commands; the same quests are loaded on the [Grid Horizons Tanduna project](https://tanduna.com/projects/grid-horizons) and become claimable there once their task plan is published.
-2. **Open a GitHub pull request directly:** Fork the repository, create a feature branch, add a test that proves your change, and open a PR against `main`.
+1. Follow the [first study](docs/tutorial/first-study.md). Locate the first overloaded interval and check the units. Try to make a failed solve enter the ranking in a test.
+2. Compare the [live quest list](https://tanduna.com/projects/grid-horizons/quests) with [open pull requests](https://github.com/thepianistdirector/grid-horizons/pulls). Older GitHub issues may describe replaced work. For Tanduna, read the current brief and prerequisites, claim an available quest and use its branch, path limits and proof commands. You can also contribute directly through GitHub.
+3. Branch from current main. Add one failing test, record the failure and implement the smallest change that passes. Keep documentation, code and evidence in English.
+4. Run the checks below. Open a focused draft PR with the command, observed results and any unresolved failures. Require green CI and independent Opus 5.5 and Gemini 4 Neon approval on the current head before merge. Verify the merged result against every criterion before recording completion.
 
-Before starting, read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [EXPERIMENTS.md](EXPERIMENTS.md). Project artifacts, code, comments, and PRs are in English.
+Read [the operating guide](AGENTS.md), [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md) and [experiments](EXPERIMENTS.md).
 
 ## Local development and checks
 
@@ -13,6 +15,7 @@ Grid Horizons has zero third-party runtime dependencies and runs on **Linux and 
 
 ```sh
 PYTHONPATH=src python3 -m unittest discover -s tests -v
+python3 tools/validate_quests.py
 python3 tools/validate_plan.py
 python3 tools/render_plan.py --check
 python3 -m unittest discover -s tools -p "test_*.py" -v
