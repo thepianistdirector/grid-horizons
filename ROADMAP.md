@@ -4,7 +4,7 @@ Generated from `plan/tasks.json`; regenerate with `python3 tools/render_plan.py`
 
 ## In plain words
 
-**Which constraint rules out the cheapest schedule?** Run the [synthetic day](README.md), inspect branch 0–1 at interval 73 and check the input and solver tolerance. The baseline breaks its current limit. The lab withholds the entire ranking even though storage passes.
+**Why is there no ranking when two schedules pass?** Run the [synthetic day](README.md), inspect branch 0–1 at interval 73 and check the input and solver tolerance. The baseline breaks its current limit. The lab withholds the entire ranking even though storage passes.
 
 The [public board](https://tanduna.com/projects/grid-horizons) on 11 December 2026 showed **50 open quests in 13 active waves**, 21 available, none claimed or complete. Of 103 records, 53 were cancelled or replaced. The 255 programme contracts below have their own evidence history. A merged contribution to one does not complete the other.
 
@@ -18,7 +18,7 @@ The [public board](https://tanduna.com/projects/grid-horizons) on 11 December 20
 
 ### Waves and quests
 
-Six proposed demos group the 41 revised quests, two retained examples and comparison tasks, and seven founding tasks. Published dates and path limits still apply. The demos give a reading order, not a delivery promise. See the [review cards](docs/quests.md) for prerequisites, first tests, exclusions and proof commands. Check the live claim before starting.
+Six proposed demos group 41 revised quests, two retained tasks for examples and comparison, and seven founding tasks. Published dates and path limits still apply. The demos give a reading order, not a delivery promise. See the [review cards](docs/quests.md) for prerequisites, first tests, exclusions and proof commands. Check the live claim before starting.
 
 #### Demo 1 · Find the first overload
 
