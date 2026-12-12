@@ -70,6 +70,9 @@ def decode_json(data: bytes, limit: int = MAX_INPUT_BYTES) -> Any:
                 pending.extend((item, depth + 1) for item in value.values())
             elif isinstance(value, list):
                 pending.extend((item, depth + 1) for item in value)
+            elif isinstance(value, float) and not math.isfinite(value):
+                # A literal such as 1e999 parses to infinity without parse_constant.
+                raise ContractError("$", "JSON number overflows the finite float range")
         return result
     except ContractError:
         raise

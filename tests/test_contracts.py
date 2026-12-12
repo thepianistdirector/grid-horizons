@@ -53,6 +53,12 @@ class ScenarioContracts(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ContractError):
                 decode_json(value)
 
+    def test_overflowing_json_numbers_never_decode_to_infinity(self):
+        for value in (b'{"x":1e999}', b'{"x":-1e999}', b'[[2E400]]', b'1e309'):
+            with self.subTest(value=value), self.assertRaisesRegex(ContractError, "overflows"):
+                decode_json(value)
+        self.assertEqual(decode_json(b'[1e308,-1e308,5e-324,1e-999]'), [1e308, -1e308, 5e-324, 0.0])
+
     def test_deep_or_oversized_json_has_clean_error(self):
         for value in (b"[" * 1500 + b"0" + b"]" * 1500, b" " * (1024 * 1024 + 1)):
             with self.subTest(size=len(value)), self.assertRaises(ContractError):

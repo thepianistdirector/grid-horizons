@@ -127,6 +127,21 @@ class DurableStudies(unittest.TestCase):
                     file.write_text(json.dumps(altered))
                 with self.assertRaises(StudyError): verify_study(study)
 
+    def test_overflowing_number_in_retained_evidence_is_a_clean_rejection(self):
+        for name in ("scenario", "model", "raw"):
+            with self.subTest(artifact=name):
+                study = self.base / name
+                run_study(example_scenario(), study)
+                attempt = next((study / "attempts").iterdir())
+                file = study / (name + ".json") if name in ("scenario", "model") else attempt / (name + ".json")
+                file.write_bytes(file.read_bytes().rstrip()[:-1] + b',"note":1e999}\n')
+                if file.parent == attempt:
+                    index = json.loads((attempt / "integrity.json").read_text())
+                    index["files"][file.name] = hashlib.sha256(file.read_bytes()).hexdigest()
+                    (attempt / "integrity.json").write_text(json.dumps(index))
+                for command in (verify_study, resume_study, reconcile_study):
+                    with self.assertRaisesRegex(ContractError, "overflows"): command(study)
+
     def test_derived_report_damage_can_be_repaired_without_changing_attempts(self):
         run_study(example_scenario(), self.study)
         before = self.hashes(self.study / "attempts")
