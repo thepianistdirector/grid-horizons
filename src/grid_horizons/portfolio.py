@@ -76,15 +76,25 @@ def _scenario(demand, a, index, season, option):
         policies=[dict(id='baseline', dispatch_kw=[0.] * 4, tap=[0] * 4)]))
 
 
-def _check(s, year, season, option):
+def _check(s, year, season, option, *, detailed=False):
     policy = s['policies'][0]
     raw = ac.produce(s, policy)
     case = dict(year=year, season=season, option=option, scenario_sha256=lab.sha(lab.data_bytes(s)),
                 state=raw['state'], metrics={}, violations=[], invalid=[])
+    if detailed:
+        case.update(intervals=[], solver=s['solver'], power_tolerance_pu=1e-7,
+                    energy_tolerance_kwh=1e-6, base_kva=s['base_kva'], base_kv=s['base_kv'],
+                    branches=s['branches'], voltage_limits_pu=s['voltage_limits_pu'])
     if raw['state'] != 'SOLVED':
         return dict(case, error=raw['error'], interval=raw['failed_interval'])
     checked = ac_check.evaluate(s, policy, raw)
     case.update({key: checked[key] for key in ('state', 'metrics', 'violations', 'invalid')})
+    if detailed:
+        for i, row in enumerate(checked['intervals']):
+            case['intervals'].append(dict(row, load_kw=s['load_kw'][i], solar_kw=s['solar_kw'][i],
+                                          reactive_kvar=s['reactive_kvar'][i],
+                                          iterations=raw['rows'][i]['iterations'],
+                                          update_pu=raw['rows'][i]['update_pu']))
     for issue in case['violations']:
         reason = issue['reason']
         if reason.startswith('branch '):
