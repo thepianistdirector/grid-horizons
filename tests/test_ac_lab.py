@@ -54,3 +54,19 @@ class ACLabTests(unittest.TestCase):
    self.assertEqual((d/'a'/'baseline.json').read_bytes(),(d/'b'/'baseline.json').read_bytes())
    (d/'b'/'baseline.json').write_text('{}')
    with self.assertRaises(ValueError):verify(d/'b')
+ def test_workbench_voltage_limits_and_accessible_labels(self):
+  s=ac.example(steps=24)
+  s['name']='Study < & "limits"'
+  s['voltage_limits_pu']=[.963,1.037]
+  with tempfile.TemporaryDirectory() as d:
+   out=Path(d)/'study'
+   run(s,out)
+   report=(out/'report.html').read_text(encoding='utf-8')
+  self.assertIn('Study &lt; &amp; &quot;limits&quot;',report)
+  self.assertIn('data-voltage-min="0.963" data-voltage-max="1.037"',report)
+  self.assertIn('aria-describedby="voltage-limits"',report)
+  self.assertIn('Minimum 0.963 pu; maximum 1.037 pu.',report)
+  self.assertIn('stroke-dasharray="6 4"',report)
+  self.assertIn('voltage-min-line',report)
+  self.assertIn('voltage-max-line',report)
+  self.assertIn('<th>Limit status</th>',report)
