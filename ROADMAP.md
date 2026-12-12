@@ -4,131 +4,150 @@ Generated from `plan/tasks.json`; regenerate with `python3 tools/render_plan.py`
 
 ## In plain words
 
-Grid Horizons lets anyone test what rooftop solar, electric cars, heat pumps and home batteries will do to a neighbourhood's electricity network, on an ordinary laptop and for free, and get an answer that someone else can check exactly.
+By 2036, give every country and large energy user a revisable 20-year investment plan. Governments, utilities, factories and data centers can reconcile conflicting forecasts, compare dated portfolios and see who invests first, when to delay or retire a project and which evidence would change the choice. See the [first six planning waves](docs/investment-roadmap.md).
 
-Before a street adds twenty heat pumps or a car park adds chargers, someone has to ask: will the wires overheat, or will the voltage at the far end of the street drop too low? Today that question is answered either with expensive closed software that students and independent researchers cannot inspect, or with homemade scripts whose "best" plan quietly breaks the network's safe limits. Grid Horizons simulates the network hour by hour, never calls a plan a winner if it breaks a limit, and packs every study into one file that anyone can re-run to get the same numbers.
+**Why is there no ranking when two schedules pass?** Run the [synthetic day](README.md), inspect branch 0–1 at interval 73 and check the input and solver tolerance. The baseline breaks its current limit. The lab withholds the entire ranking even though storage passes.
 
-**Who it is for.** **Students and teachers** of electrical engineering who need a simulator they can open, read and run without a licence. **Researchers** who want results a reviewer can re-run exactly, instead of a chart in a paper nobody can check. **Python developers** who like careful numerical work and want to help the energy transition with tested code. It is a research and teaching tool. It never controls a real network.
+The [public board](https://tanduna.com/projects/grid-horizons) on 11 December 2026 showed **50 open quests in 13 active waves**, 21 available, none claimed or complete. Of 103 records, 53 were cancelled or replaced. The 255 programme contracts below have their own evidence history. A merged contribution to one does not complete the other.
 
 ## Next 3 months
 
-**Month 1, 8 December to 4 January: easy to start, easy to check.** A newcomer follows one tested page from download to an opened report, error messages say exactly what to fix, three contrasting example neighbourhoods show why a long rural line behaves differently from a dense city street, and a first contribution has a clear path. Then one command re-checks every published result, and the automatic tests prove Linux and macOS produce identical numbers. Waves 1 and 2.
+**December · Reproduce.** Start with demos 1 and 2. Capture a failing input and its corrected comparison.
 
-**Month 2, 5 January to 1 February: the first real public network.** The simulator learns to record where a network came from and whether its data may be shared, refuses data whose rights are not cleared, and turns ordinary spreadsheet-style tables into networks. Then the standard IEEE 33-bus research feeder runs end to end, its results match the numbers published for it, and a user can see how much rooftop solar it can take. Waves 3 and 4.
+**January · Check assumptions.** Use demos 3 and 4 to distinguish lawful data access from model agreement.
 
-**Month 3, 2 February to 1 March: independent agreement and a release.** Independent open-source simulators re-compute the same networks, and every difference is published in one shared format with the tolerance that was set in advance. Networks of up to 150 connection points run within a measured time, the 69-bus feeder and a European SimBench network are admitted or clearly blocked, and the quarter ends with a release candidate that anyone can verify with one command. Waves 5 and 6.
+**February to 1 March · Challenge the comparison.** Try demos 5 and 6 against verified prerequisites. Carry unresolved work into the quarterly targets below.
 
 ### Waves and quests
 
-Every quest below is written as a Tanduna task for one plan with six two-week waves (grouping in [tanduna/quarter-plan.json](tanduna/quarter-plan.json)); the plan is under review and not yet published on the [Grid Horizons Tanduna roadmap](https://tanduna.com/projects/grid-horizons/roadmap). Each quest has its goal, work instructions, acceptance criteria, allowed paths, test command and dependencies. Quests GH-Q01 to GH-Q10 (runtime diagnostics, study integrity verifier, CSV export, IEEE 69-bus rights dossier, pandapower cross-check, and later physics, stress-test and search quests) were published earlier and also remain open.
+Six proposed demos group 41 revised quests, two retained tasks for examples and comparison, and seven founding tasks. Published dates and path limits still apply. The demos give a reading order, not a delivery promise. See the [review cards](docs/quests.md) for prerequisites, first tests, exclusions and proof commands. Check the live claim before starting.
 
-#### Wave 1 · Dec 8–21: A newcomer runs a first study in ten minutes
+#### Demo 1 · Find the first overload
 
-A newcomer on Linux or macOS follows one page from download to an opened report, every input error says what to fix, and their first contribution has a clear path.
+Change one branch limit. Reopen the report, locate the first failing interval and explain why the ranking disappears.
 
-- GH-Q11 · Write a first-study tutorial whose commands are tested (size M)
-- GH-Q12 · Make every scenario validation error name the field and the fix (size S)
-- GH-Q13 · Add a plain-language glossary of grid terms (size S)
-- GH-Q14 · Ship three original example feeders: long rural, dense urban and solar-heavy (size M)
-- GH-Q15 · Add `lab explain` to summarise a study in plain words (size M)
-- GH-Q16 · Test on Python 3.13 for macOS and 3.14 for Linux in CI (size S)
-- GH-Q51 · Add a first-contribution walkthrough to CONTRIBUTING.md (size S)
-- GH-Q52 · Check that every command shown in the README runs (size S)
-- GH-Q53 · Document every scenario field in one table (size S)
+- [GH-Q63](docs/quests.md#gh-q63) · Give newcomers one tested path from clone to first study and first contribution
+- [GH-Q14](docs/quests.md#gh-q14) · Ship three original example feeders: long rural, dense urban and solar-heavy
+- [GH-Q20](docs/quests.md#gh-q20) · Add `lab diff` to compare two studies
+- [GH-Q04](docs/quests.md#gh-q04) · Add CSV trajectory export for per-bus voltages and branch loading
+- [GH-Q64](docs/quests.md#gh-q64) · Make every input and environment error say what is wrong and how to fix it
+- [GH-Q65](docs/quests.md#gh-q65) · Explain feeders, studies and failed checks in plain words: `lab describe`, `lab explain` and `lab verify --explain`
+- [GH-Q67](docs/quests.md#gh-q67) · Publish a stable, documented Python API for running studies from notebooks and scripts
 
-#### Wave 2 · Dec 22–Jan 4: Every published result re-checks with one command
+#### Demo 2 · Replay a day
 
-Anyone runs one command and gets a pass or fail for each published study, and CI proves Linux and macOS produce the same results.
+Recheck the three frozen packages and compare the same seeded day across builds. Separate a file mismatch from a different physical assumption.
 
-- GH-Q17 · Reproduce all three published studies with one command (size M)
-- GH-Q18 · Prove in CI that Linux and macOS produce identical study results (size M)
-- GH-Q19 · Make `lab verify` explain each failed check in plain words (size S)
-- GH-Q20 · Add `lab diff` to compare two studies (size M)
-- GH-Q21 · Write a reproduction guide for third parties (size S)
-- GH-Q22 · Add an issue form for third-party reproduction reports (size S)
-- GH-Q54 · Run every local check with one command (size S)
-- GH-Q55 · Publish the expected results of the tutorial example (size S)
+- [GH-Q66](docs/quests.md#gh-q66) · Prove Linux and macOS give byte-identical studies on Python 3.12 to 3.14, and run every check with one command
+- [GH-Q68](docs/quests.md#gh-q68) · Let a third party re-check all three published studies with one command and report the result
+- [GH-Q69](docs/quests.md#gh-q69) · Show voltage along the feeder, with the limits drawn in, in the offline report
+- [GH-Q71](docs/quests.md#gh-q71) · Generate weather-driven rooftop solar profiles
+- [GH-Q72](docs/quests.md#gh-q72) · Generate original EV charging demand
+- [GH-Q73](docs/quests.md#gh-q73) · Generate heat-pump demand from outdoor temperature
+- [GH-Q08](docs/quests.md#gh-q08) · Build a seeded load-shift and cloud-ramp uncertainty sweep generator
 
-#### Wave 3 · Jan 5–18: Public feeders can be described honestly
+#### Demo 3 · Admit a feeder
 
-The lab accepts a feeder taken from a public source, records its citation and rights state, refuses data whose rights do not allow the use, and imports feeders from plain tables.
+Convert a small table, reject an uncleared copy and keep v2 checksums fixed while testing longer and larger cases.
 
-- GH-Q23 · Add scenario schema v3 that records public-source provenance (size M)
-- GH-Q24 · Create a machine-readable register of data-source rights (size S)
-- GH-Q25 · Decide the rights state of the IEEE 33-bus feeder (Baran & Wu 1989) (size M)
-- GH-Q26 · Add per-unit conversion helpers with exact round trips (size S)
-- GH-Q27 · Import a feeder from plain CSV tables (size M)
-- GH-Q28 · Publish a JSON Schema for scenario files (size M)
-- GH-Q56 · Add `lab describe` to summarise a feeder before running it (size S)
-- GH-Q57 · Explain how to bring your own feeder legally (size S)
-- GH-Q62 · Ship an original CSV example feeder to copy (size S)
+- [GH-Q75](docs/quests.md#gh-q75) · Keep a machine-readable rights register and explain how to bring your own feeder legally
+- [GH-Q05](docs/quests.md#gh-q05) · Author the IEEE 69-bus (Baran & Wu 1989) benchmark admission dossier and rights audit
+- [GH-Q76](docs/quests.md#gh-q76) · Decide the rights state of the IEEE 33-bus feeder (Baran & Wu 1989)
+- [GH-Q78](docs/quests.md#gh-q78) · Decide the rights state of the IEEE 123-bus test feeder
+- [GH-Q74](docs/quests.md#gh-q74) · Add scenario schema v3 that records where a feeder came from and what its rights allow
+- [GH-Q77](docs/quests.md#gh-q77) · Import a feeder from plain CSV tables, with exact per-unit conversion
+- [GH-Q93](docs/quests.md#gh-q93) · Run feeders up to 150 buses within a measured time budget
+- [GH-Q79](docs/quests.md#gh-q79) · Decide the rights of one SimBench low-voltage and one medium-voltage network, and admit them if allowed
+- [GH-Q80](docs/quests.md#gh-q80) · Run multi-day studies of up to 14 days
+- [GH-Q70](docs/quests.md#gh-q70) · Run batteries with controllers: peak shaving and solar self-consumption
 
-#### Wave 4 · Jan 19–Feb 1: The IEEE 33-bus feeder runs end to end
+#### Demo 4 · Explain the binding constraint
 
-A user runs the IEEE 33-bus feeder (or a labelled stand-in plus a loader for their own copy), its base case matches the published numbers, and they can see how much solar it takes.
+Bracket a solar limit on a rights-cleared case or a labelled substitute. Reconcile losses, stored energy, heating and device actions.
 
-- GH-Q29 · Add the IEEE 33-bus scenario, or a labelled stand-in, per the rights decision (size M)
-- GH-Q30 · Add an independent nodal check of every power-flow solution (size M)
-- GH-Q31 · Show the IEEE 33-bus base case matches the published losses and voltages (size M)
-- GH-Q32 · Turn a single-snapshot feeder into an original 24-hour day (size S)
-- GH-Q33 · Show the feeder's source, citation and rights state in the report (size S)
-- GH-Q34 · Write a walkthrough: where should a battery go on the IEEE 33-bus feeder? (size S)
-- GH-Q58 · Show how much rooftop solar the IEEE 33-bus feeder can take (size M)
-- GH-Q59 · Draw voltage along the feeder from the substation to the far end (size M)
+- [GH-Q81](docs/quests.md#gh-q81) · Run the IEEE 33-bus feeder end to end and check it against its published base case
+- [GH-Q07](docs/quests.md#gh-q07) · Implement an independently verified substation transformer core and copper loss module
+- [GH-Q82](docs/quests.md#gh-q82) · Model transformer heating and ageing from load
+- [GH-Q83](docs/quests.md#gh-q83) · Track battery ageing over multi-day studies
+- [GH-Q84](docs/quests.md#gh-q84) · Model automatic tap changers and line voltage regulators
+- [GH-Q85](docs/quests.md#gh-q85) · Model capacitor banks and fixed reactive devices
+- [GH-Q86](docs/quests.md#gh-q86) · Show how much rooftop solar a feeder can take, and where a battery helps most
 
-#### Wave 5 · Feb 2–15: Independent engines agree with the lab
+#### Demo 5 · Compare independent calculations
 
-Results on the example feeder and the IEEE 33-bus feeder are checked against independent open-source engines, with every gap published in one shared format and every tolerance justified.
+Publish signed differences and failed intervals against pinned engines. Distinguish a balanced control from phase-specific evidence.
 
-- GH-Q35 · Pin a hash-locked optional environment for engine cross-checks (size S)
-- GH-Q37 · Document sign and angle conventions for every engine (size S)
-- GH-Q60 · Define one report format shared by every cross-check tool (size S)
-- GH-Q36 · Add an optional OpenDSS cross-check for radial scenarios (size M)
-- GH-Q38 · Write a tolerance policy and keep tools in agreement with it (size S)
-- GH-Q39 · Run engine cross-checks in an optional CI workflow (size S)
-- GH-Q40 · Publish cross-check evidence for the example and IEEE 33-bus feeders (size M)
-- GH-Q61 · Explain the cross-check results in plain words (size S)
+- [GH-Q06](docs/quests.md#gh-q06) · Add an optional isolated pandapower cross-check script for radial AC scenarios
+- [GH-Q87](docs/quests.md#gh-q87) · Cross-check results against OpenDSS in one shared report format
+- [GH-Q88](docs/quests.md#gh-q88) · Document conventions and a tolerance policy that every cross-check follows
+- [GH-Q89](docs/quests.md#gh-q89) · Publish cross-check evidence for the example and IEEE 33-bus feeders, and keep it current in CI
+- [GH-Q90](docs/quests.md#gh-q90) · Solve unbalanced three-phase radial feeders
+- [GH-Q91](docs/quests.md#gh-q91) · Run the IEEE 123-bus feeder (or a labelled stand-in)
+- [GH-Q92](docs/quests.md#gh-q92) · Cross-check three-phase results against OpenDSS
+- [GH-Q94](docs/quests.md#gh-q94) · Run the IEEE 69-bus feeder (or a labelled stand-in)
 
-#### Wave 6 · Feb 16–Mar 1: Bigger feeders and a release anyone can verify
+#### Demo 6 · Challenge a result
 
-Feeders up to 150 buses run with a measured time budget, the 69-bus and SimBench cases are admitted or clearly blocked, and a release candidate can be verified with one command.
+Compare locked days and synthetic outages at equal budgets. Replay the archive, including infeasible and unresolved cases.
 
-- GH-Q41 · Allow feeders up to 150 buses under schema v3 (size M)
-- GH-Q43 · Add the IEEE 69-bus scenario, or a labelled stand-in, per its rights decision (size M)
-- GH-Q44 · Decide the rights state of one SimBench low-voltage network (size M)
-- GH-Q45 · Generate original large feeders for stress tests (size S)
-- GH-Q42 · Benchmark solve time on 13, 33, 69 and 150-bus feeders (size S)
-- GH-Q46 · Verify a whole release with one command (size M)
-- GH-Q48 · Write a release checklist (size S)
-- GH-Q49 · Prove the release build is byte-identical on Linux and macOS (size M)
-- GH-Q50 · Write a plain-language page of known limitations (size S)
-- GH-Q47 · Write a plain-language changelog for the quarter (size S)
+- [GH-Q09](docs/quests.md#gh-q09) · Implement a simulation-only N-1 radial branch outage stress evaluator
+- [GH-Q10](docs/quests.md#gh-q10) · Build a matched-budget policy search harness and infeasible-free Pareto frontier extractor
+- [GH-Q95](docs/quests.md#gh-q95) · Run a seasonal study: representative weeks across a year
+- [GH-Q96](docs/quests.md#gh-q96) · Add smart-inverter volt-var and volt-watt control
+- [GH-Q97](docs/quests.md#gh-q97) · Add an EV smart-charging policy
+- [GH-Q98](docs/quests.md#gh-q98) · Compute probabilistic hosting capacity under weather and load uncertainty
+- [GH-Q99](docs/quests.md#gh-q99) · Restore supply after a branch outage by closing a tie switch
+- [GH-Q100](docs/quests.md#gh-q100) · Explore time series, outages and uncertainty in the offline workbench
+- [GH-Q101](docs/quests.md#gh-q101) · Show the Pareto frontier of policies in the workbench
+- [GH-Q102](docs/quests.md#gh-q102) · Publish a fourth research study: held-out policy search on the IEEE 33-bus feeder
+- [GH-Q103](docs/quests.md#gh-q103) · Verify a whole release with one command, built byte-identically on Linux and macOS
 
 ## Next 12 months
 
-**Quarter 1 (December to February): real networks, checked twice.** By March you can run a standard public research network, see it match its published results and see two other simulators agree with it. Today you can only run a made-up network.
+**Q1 · Dec 2026–Feb 2027 · Reproduce one changed limit.** A student can change a limit, locate the crossing and give a classmate the same evidence. A reviewer can distinguish a hash check from a replay.
 
-**Quarter 2 (March to May): physics that matches real equipment.** By June you can model transformers that heat up under load, run a week or a whole season instead of one day, and use larger networks such as the 123-bus research feeder. Today a study is one day long and transformers are not modelled.
+- Repeat seeds 17 and 23 at 24 and 96 intervals across Linux and macOS on CPython 3.12–3.14. Name every differing file and field.
+- Recheck all three RC4 studies and publish pass, fail or blocked for each. Record rights decisions before importing a feeder.
+- Compare a cleared IEEE 33-bus case with pinned engines or record a blocker. A labelled synthetic replacement tests plumbing only.
+- Compare three capital options and no build on a fictional five-node case. Recover from a wrong agent suggestion and verify a rights-cleared 33-bus reference or document why it is blocked.
 
-**Quarter 3 (June to August): try to break your plan before you trust it.** By September you can test a battery or voltage plan against hundreds of unseen weather and demand days and against single line failures, with test days locked away so nobody can tune on them. Today the published robustness study checks chosen plans on 48 held-out operating cases, with no line-failure tests.
+**Q2 · Mar–May 2027 · Account for a week of energy.** A researcher can follow a seven-day battery trajectory across midnight and explain a thermal or voltage constraint.
 
-**Quarter 4 (September to November): find the best plans fairly.** By December you can let several search methods hunt for the best plans with exactly the same effort each, see the trade-off between losses and peak demand with no failing plan on it, and attach one offline report and archive to a paper or a course.
+- Recompute the ledger within 1e-6 kWh and a steady hot spot within 0.1 K. Report every failure.
+- Measure the 14-day case and 150-bus bound with runner details. Reject bus 151.
+- Compare IEEE 69/123 and SimBench LV/MV where rights and model fit allow. Record per-phase gaps and every omission.
+- Compare generation, transformer and efficiency options on seasonal IEEE 69/123-bus and SimBench cases with a second solver and two interoperable clients.
+
+**Q3 · Jun–Aug 2027 · Test against unseen days.** A student can see whether the same conclusion survives four seasonal weeks, locked demand and solar cases, and synthetic single-branch outages.
+
+- Lock input hashes before tuning. Reject split overlap and check energy after timing shifts.
+- Show binding limits, unserved kWh and counts of failed solves alongside held-out percentiles. Keep every attempted case.
+- Compare matched cases with pinned pandapower and OpenDSS using predeclared tolerances. Publish discrepancies.
+- Search 20-year sequences under lead times, annual budgets, service floors and alternative industrial forecasts. Switch agents midway and reproduce a decision disconnected.
+
+**Q4 · Sep–Nov 2027 · Defend a comparison.** A reviewer can reconstruct a loss versus peak-import frontier and verify one offline archive from a preregistered comparison.
+
+- Merge the protocol before results. Count every solver call against equal budgets. Report the held-out frontier with zero infeasible points.
+- Reject a tampered artifact by name and reproduce the offline chart from verified records.
+- Seek independent replay of all three RC4 studies and a public IEEE feeder with CI green. Keep human first-use and qualified review as separate release gates.
+- Test whether the sign of A minus B in total loss (kWh) reverses across two preregistered held-out seasonal cases. Require both policies to be feasible in both cases and both gaps to exceed the declared tolerance. Report a tie, no reversal or an unresolved solve honestly.
+- Ask an independent contributor to extend an adapter. Replay ten historical decisions using only evidence available at each date. Test the hypothesis of 20% more feasible connections at equal cost. Report failures, uncertainty, stranded capacity and deferred expenditure.
 
 ## In 3 years
 
-Grid Horizons is the open lab that university courses on electricity distribution use for assignments, and that journals accept as the reproducible supplement to a paper. It covers unbalanced three-phase networks, heat pumps and electric-car fleets as flexible demand, and maps of how much solar each street can take. A community-maintained library holds dozens of public networks with cleared rights, each checked against independent simulators. A study archive is a citable object that a reviewer re-runs in a minute on any laptop.
+2029 target — reconcile ten regional and industrial expansion plans against successive demand vintages and later observed demand. Three-year target — courses and journals can reuse independently checked cases. Document ten course replications and a library of 30 rights-cleared cases with uncertainty and disagreement logs. Publish balanced and unbalanced teaching exercises with explicit equipment assumptions.
 
 ## In 5 years
 
-Any student, town planner or energy cooperative can ask "what happens to our street if every house adds a heat pump?" and get an answer they can open, read and re-check, with no licence and no account. Grid Horizons' library of open networks and agreed answers becomes the common test that other simulators measure themselves against, so a published grid study is something you verify rather than something you trust. It stays a simulation and teaching tool: it never touches a live network.
+2031 target — adapt 10,000 versioned reference cases to local conditions and let regional and industrial planners negotiate shared budgets and the cost of waiting. Five-year target — independent simulators can compare against an open collection of versioned tests. Have two independent engines regularly publish matching results or documented differences on the same inputs. Preserve old build identities and failed cases so a reader can reproduce a disputed result offline.
 
 ## Why Grid Horizons exists
 
-Distribution-grid decarbonization research (rooftop solar, EVs, heat pumps, batteries, and voltage regulation) is trapped between expensive, opaque proprietary desktop tools that students and independent researchers cannot audit or share reproducibly, and fragile scripts whose winning schedules silently violate voltage/thermal limits or hide conversion losses. Grid Horizons exists to make auditable, byte-reproducible distribution-grid studies the open default—runnable on any plain laptop with zero proprietary licenses and zero cloud accounts.
+By 2036, give every country and large energy user a revisable 20-year investment plan. Governments, utilities, factories and data centers can reconcile conflicting forecasts, compare dated portfolios and see who invests first, when to delay or retire a project and which evidence would change the choice.
 
 ## 12-month vision
 
-Within 12 months, Grid Horizons becomes the open gold standard for distribution-grid storage, tap, and DER engineering studies on Linux and macOS (CPython 3.12+): researchers, students, and scientific Python developers can load canonical public feeders (IEEE 33/69/123-bus and SimBench LV/MV networks), run multi-day and seasonal nonlinear AC + transformer thermal/loss + storage/tap studies, cross-validate every trajectory against pinned reference solvers (pandapower / OpenDSS), stress-test policies under weather/load uncertainty and simulation-only N-1 contingencies, discover held-out multi-objective Pareto frontiers under matched-budget policy search, and hand any reviewer a single checksum-verified archive (study.zip + offline interactive HTML workbench) that replays byte-for-byte with one command.
+Test dated investment alternatives against reproducible physical, financial and service constraints. Preserve the independent AC checks, public-feeder rights, locked holdouts and matched search budgets below. All outcomes are research targets.
 
 ### What must be true to hit it
 
@@ -140,7 +159,7 @@ Within 12 months, Grid Horizons becomes the open gold standard for distribution-
 
 ### First users and contributors
 
-Electrical engineering researchers, university students, and scientific Python developers seeking reproducible, auditable distribution-grid simulations without proprietary licenses.
+Public planning teams, utilities and large energy users alongside students, teachers, researchers and scientific Python contributors. Use only fictional or rights-cleared research inputs.
 
 ### First post-launch stable release proof
 
@@ -217,6 +236,8 @@ Observable outcomes:
 - Pluggable searchers (grid, random, evolutionary/surrogate, rule-based) share an enforced evaluation counter and produce matched-budget comparison reports.
 - Pareto frontier extractor trades off total loss, peak import, DER hosting capacity, and holdout robustness while strictly excluding every infeasible candidate.
 - Accessible offline HTML/SVG workbench renders interactive Pareto fronts, sensitivity tornadoes, bus-voltage heatmaps, and failure disclosures, passing automated accessibility checks.
+- Trace M3 feeder admission (GH-Q81) and the M5 seasonal evidence (GH-Q95) to the M6 comparison (GH-Q102). Keep IEEE 69/123 and SimBench LV/MV as scale targets (GH-Q94, GH-Q91 and GH-Q79). A five-bus exercise cannot establish benchmark agreement.
+- For independent replay on a rights-cleared IEEE 33-bus feeder, freeze the input, build and protocol hashes. Reproduce both signed loss gaps and one separate infeasible run with its first violating component, interval, value and limit. Keep that run out of the frontier. A labelled substitute leaves public-feeder replay open.
 
 ## Canonical programme waves
 
@@ -765,7 +786,7 @@ Gate decisions: CONTINUE, REDIRECT, DESCOPE, HOLD or TERMINATE. An unresolved pr
 
 ## Publication and release state
 
-Native publication state: NOT_PUBLISHED. 2026-09-07: public tasks count 0; no published native plan; private drafts unverified.
+Native publication state: NOT_PUBLISHED. 2026-12-11 · The public board shows 50 active contributor quests. The September ledger of 255 contracts remains a separate unpublished export. Its September observation (zero tasks, project prj_d7ab70af9e4710ae50d34c3c7317d1e9) is historical. No native task mapping is inferred.
 
 The discussion proposal is not accepted delivery authority. Private drafts may exist; compare authenticated state before any write. Exact native IDs are acquired from supported publication and read-back; a local export is not publication.
 

@@ -4,6 +4,7 @@
   "repository": "https://github.com/thepianistdirector/grid-horizons",
   "roadmap": "ROADMAP.md",
   "license": "AGPL-3.0-only",
+  "note": "Founding snapshot. GH-Q01–03 were superseded by GH-Q64, GH-Q68 and GH-Q69. See docs/quests.md for the current review cards and live scope.",
   "quests": [
     {
       "id": "GH-Q01",

@@ -1,3 +1,11 @@
+# Grid Horizons delivery log
+
+## 11 December 2026
+
+At `72232f6` the Linux CPython 3.12.14 baseline passed 80 runtime/governance tests, 40 tool tests and the plan, render and founding-quest checks. [Six proposed demos](ROADMAP.md) reconcile 41 replacement quests with GH-Q04–10, 14 and 20. The [review cards](docs/quests.md) track 52 transfers and one dropped duplicate. The public page already shows project images and 13 active waves. The December 8 snapshot below is historical.
+
+Open [PRs](https://github.com/thepianistdirector/grid-horizons/pulls) #25, #26 and #22 address portions of GH-Q64, 68 and 69 via retired GH-Q01, 02 and 03. Review them before duplicating work. PRs #1–5 concern signed zero, archive errors, JSON overflow and two suites of controls. In #4 the runtime test still expects macOS and Python 3.13 rejection after #20 expanded support. No merge or quest completion is implied.
+
 # Grid Horizons — Progress Log
 
 Last updated: 2026-12-08.
