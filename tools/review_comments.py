@@ -33,10 +33,63 @@ def unique(pairs):
     return obj
 
 
+def owner_comment(comment, owner):
+    user = comment['user']
+    return user['id'] == owner['id'] and user['login'].lower() == owner['login'].lower()
+
+
+def removed_marker(event):
+    if event.get('action') not in ('edited', 'deleted'):
+        return False
+    comment = event['comment']
+    if not owner_comment(comment, event['repository']['owner']):
+        return False
+    if event['action'] == 'deleted':
+        return comment['body'].strip().startswith(MARKER)
+    old = event.get('changes', {}).get('body', {}).get('from')
+    # With no previous text we cannot establish that the edit was harmless.
+    return not isinstance(old, str) or old.strip().startswith(MARKER)
+
+
+def evidence(get, n, owner):
+    comments = [c for c in pages(get, f'/issues/{n}/comments')
+                if owner_comment(c, owner) and c['body'].strip().startswith(MARKER)]
+    # Keep only a commitment in the run URL fragment. Status history can veto
+    # an apparent vote but never supply a missing record or grant an approval.
+    sequence = [(number(c['id']), rb.fingerprint([c['body'], c['created_at'], c['updated_at']]))
+                for c in comments]
+    return comments, sequence
+
+
+def checkpoint(n, sequence):
+    return f'#rb1-{n}-{len(sequence)}-' + rb.fingerprint(sequence)
+
+
+def check_history(get, n, head, sequence):
+    prefix = f'#rb1-{n}-'
+    seen = {}
+    for item in pages(get, f'/commits/{head}/statuses'):
+        if (item['context'].casefold() != 'review-bound'
+                or item['creator']['login'] != 'github-actions[bot]'):
+            continue
+        url = item['target_url']
+        require(url.startswith(rb.RUN_URL))
+        run, sep, fragment = url[len(rb.RUN_URL):].partition('#')
+        require(run.isdigit() and sep and fragment.startswith('rb1-'))
+        if not ('#' + fragment).startswith(prefix):
+            continue
+        require(fragment != f'rb1-{n}-unverified', 'Owner evidence history unavailable')
+        size = int(fragment.split('-')[2])
+        require(0 <= size <= len(sequence), 'Owner evidence removed')
+        if size not in seen:
+            seen[size] = checkpoint(n, sequence[:size])
+        require('#' + fragment == seen[size], 'Owner evidence changed')
+
+
 def records(comments, owner):
     rows = {}
     for c in comments:
-        if c['user']['id'] != owner['id'] or c['user']['login'].lower() != owner['login'].lower():
+        if not owner_comment(c, owner):
             continue
         body = c['body'].strip()
         if not body.startswith(MARKER):
@@ -209,9 +262,11 @@ def snapshot(get, n, trusted, models):
     rb.current(get, s, trusted, live_branch=target)
     require(s['merge_base'] != head)
     require([p['number'] for p in pages(get, '/pulls?state=open') if p['head']['sha'] == head] == [n])
-    rows = records(pages(get, f'/issues/{n}/comments'), repo['owner'])
+    comments, sequence = evidence(get, n, repo['owner'])
+    check_history(get, n, head, sequence)
+    rows = records(comments, repo['owner'])
     return (s, author(pr, repo['owner'], models), body_hash(pr['body']), rows, owner,
-            binding(pr, target), (pr['head'].get('repo') or {}).get('full_name'))
+            binding(pr, target, checkpoint(n, sequence)), (pr['head'].get('repo') or {}).get('full_name'))
 
 
 def evaluate(get, n, trusted, policy, expected=None):
@@ -226,48 +281,84 @@ def evaluate(get, n, trusted, policy, expected=None):
             require(subject['author_id'] == owner and origin == rb.REPO)
             message = historical(get, rows, subject, who, policy['groupedReviews'], body, models)
         else:
-            return False, MISSING
+            message = MISSING
         require(first == snapshot(get, n, trusted, models))
-        return True, message
+        return message != MISSING, message
     except ERRORS:
         return False, 'Invalid or changed review evidence'
 
 
-def binding(pr, target):
+def binding(pr, target, fragment):
     return rb.fingerprint([pr['number'], pr['user']['id'], pr['head']['sha'], pr['base']['ref'],
-                           target, pr['merge_commit_sha'], pr['body']])
+                           target, pr['merge_commit_sha'], pr['body'], fragment])
 
 
 def consume(get, post, env, event, policy):
     require(env['GITHUB_REPOSITORY'] == event['repository']['full_name'] == rb.REPO
             and env['GITHUB_REF'] == 'refs/heads/main' and env['GITHUB_RUN_ATTEMPT'] == '1')
     trusted = digest(env['GITHUB_SHA'])
-    trigger = None
-    if env['GITHUB_EVENT_NAME'] == 'issue_comment' and event['issue'].get('pull_request'):
-        n = number(event['issue']['number'])
-    elif env['GITHUB_EVENT_NAME'] == 'workflow_run' and event['workflow_run']['event'] == 'pull_request':
-        trigger = digest(event['workflow_run']['head_sha'])
-        matches = [p for p in pages(get, '/pulls?state=open') if p['head']['sha'] == trigger]
-        if not matches:
-            return True
-        n = number(matches[0]['number'])
+    name = env['GITHUB_EVENT_NAME']
+    run = event.get('workflow_run', {})
+    if name == 'issue_comment' and event['issue'].get('pull_request'):
+        return report(get, post, env, policy, number(event['issue']['number']), trusted, event=event)
+    if name == 'push' and event['ref'] == 'refs/heads/main':
+        branch = 'main'
+    elif name == 'workflow_run' and run['event'] == 'push':
+        # A permissions-free push notification can wake the reader, never
+        # choose the policy, commit to check out, or result of the review.
+        branch = rb.written(run['head_branch'])
+    elif name == 'workflow_run' and run['event'] == 'pull_request':
+        trigger = digest(run['head_sha'])
+        for p in pages(get, '/pulls?state=open'):
+            if p['head']['sha'] == trigger:
+                return report(get, post, env, policy, number(p['number']), trusted, trigger=trigger)
+        return True
     else:
         return True
+    targets = [number(p['number']) for p in pages(get, '/pulls?state=open') if p['base']['ref'] == branch]
+    passed = True
+    for n in targets:
+        try:
+            # Do not short-circuit. Every affected head needs a fresh decision.
+            if not report(get, post, env, policy, n, trusted, branch=branch):
+                passed = False
+        except ERRORS:
+            passed = False
+    return passed
+
+
+def report(get, post, env, policy, n, trusted, *, trigger=None, branch=None, event=None):
     pr = get(f'/pulls/{n}')
     head = digest(pr['head']['sha'])
-    if pr['state'] != 'open' or pr['merged'] or (trigger and trigger != head):
+    if (pr['state'] != 'open' or pr['merged'] or (trigger and trigger != head)
+            or (branch is not None and pr['base']['ref'] != branch)):
         return True
-    target = get('/branches/' + quote(pr['base']['ref'], safe=''))['commit']['sha']
-    stamp = binding(pr, target)
-    ok, reason = evaluate(get, n, trusted, policy, stamp)
-    live = get(f'/pulls/{n}')
-    if live['state'] != 'open' or live['merged'] or live['head']['sha'] != head:
-        return True
-    tip = get('/branches/' + quote(live['base']['ref'], safe=''))['commit']['sha']
-    if binding(live, tip) != stamp or get('/commits/main')['sha'] != trusted:
-        ok, reason = False, 'Revision changed'
+    fragment = f'#rb1-{n}-unverified'
+    ok, reason, stamp = False, 'Unverified review evidence', ''
+    try:
+        require(not event or not removed_marker(event), 'Owner record removed')
+        owner = get('')['owner']
+        _, sequence = evidence(get, n, owner)
+        fragment = checkpoint(n, sequence)
+        path = '/branches/' + quote(pr['base']['ref'], safe='')
+        target = digest(get(path)['commit']['sha'])
+        stamp = binding(pr, target, fragment)
+        ok, reason = evaluate(get, n, trusted, policy, stamp)
+        live = get(f'/pulls/{n}')
+        if live['state'] != 'open' or live['merged'] or live['head']['sha'] != head:
+            return True
+        if ok:
+            # An edit or deletion may arrive while this run is checking the target.
+            require(evidence(get, n, owner)[1] == sequence)
+            check_history(get, n, head, sequence)
+        if (binding(live, get(path)['commit']['sha'], fragment) != stamp
+                or get('/commits/main')['sha'] != trusted):
+            ok, reason = False, 'Revision changed'
+    except ERRORS:
+        ok, reason = False, 'Review history or target unavailable'
     item = dict(context='review-bound', state='success' if ok else 'failure',
-                description=reason + ' ' + stamp, target_url=rb.RUN_URL + str(number(int(env['GITHUB_RUN_ID']))))
+                description=reason + ' ' + stamp,
+                target_url=rb.RUN_URL + str(number(int(env['GITHUB_RUN_ID']))) + fragment)
     post(head, item)
     rb.confirm(get, head, item)
     return ok
@@ -283,7 +374,8 @@ def preflight(get, actor, args):
                  'tools/review_bound.py', 'tools/review_comments.py'):
         data = get(f'/contents/{name}?ref={tip}')
         require(base64.b64decode(data['content']) == (rb.ROOT / name).read_bytes())
-    models = json.loads((rb.ROOT / rb.MODELS).read_text())['models']
+    policy = json.loads((rb.ROOT / rb.MODELS).read_text(), object_pairs_hook=unique)
+    models = policy['models']
     first = snapshot(get, n, tip, models)
     subject, (model, effort, group), _, _, owner, stamp, _ = first
     require(number(actor) == owner and get('')['permissions']['push'] is True)
@@ -295,17 +387,19 @@ def preflight(get, actor, args):
     status = next((v for v in get('/commits/' + head + '/statuses')
                    if v['context'].casefold() == 'review-bound'), {})
     require(status.get('creator', {}).get('login') == 'github-actions[bot]')
-    require(stamp == binding(pr, subject['base']))
+    url, _, fragment = status['target_url'].partition('#')
+    require(stamp == binding(pr, subject['base'], '#' + fragment))
     require(status['state'] == 'failure' and status['description'] == MISSING + ' ' + stamp,
             'No current, working consumer requesting independent reviews')
-    url = status['target_url']
     run_id = number(int(url.removeprefix(rb.RUN_URL)))
     require(url == rb.RUN_URL + str(run_id))
     run = get(f'/actions/runs/{run_id}')
     require(run['id'] == run_id and run['workflow_id'] == workflow['id'] and run['path'] == rb.WORKFLOW
             and run['event'] in ('issue_comment', 'workflow_run') and run['status'] == 'completed'
             and run['head_sha'] == tip and run['run_attempt'] == 1 and run['conclusion'] == status['state'])
+    require(evaluate(get, n, tip, policy, stamp) == (False, MISSING))
     require(first == snapshot(get, n, tip, models) and not get('/pulls/' + raw)['locked'])
+    rb.confirm(get, head, status)
     return head
 
 
