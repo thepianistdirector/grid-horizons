@@ -218,7 +218,7 @@
   "publication": {
     "state": "NOT_PUBLISHED",
     "projectSlug": "grid-horizons",
-    "verifiedPublicProjectId": "prj_ee4a542b84c099dcbcca4529154e1a68",
+    "observedPublicProjectId": "prj_ee4a542b84c099dcbcca4529154e1a68",
     "publicObservation": "2026-12-11 · The public board shows 50 active contributor quests. The September ledger of 255 contracts remains a separate unpublished export. Its September observation (zero tasks, project prj_d7ab70af9e4710ae50d34c3c7317d1e9) is historical. No native task mapping is inferred.",
     "discussionProposalId": "prp_a4d6702934d41230599d6ed6f3c00c88",
     "discussionAcceptance": "UNVERIFIED_NOT_ACCEPTED",

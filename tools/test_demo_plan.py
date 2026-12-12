@@ -46,7 +46,7 @@ class DemoPlanTests(unittest.TestCase):
     def test_board_observation(self):
         snapshot = json.loads((ROOT / 'tanduna/board-observation.json').read_text())
         publication = json.loads((ROOT / 'plan/publication.json').read_text())
-        self.assertEqual(publication['publication']['verifiedPublicProjectId'], snapshot['projectId'])
+        self.assertEqual(publication['publication']['observedPublicProjectId'], snapshot['projectId'])
         groups = snapshot['publishedWaves']
         self.assertEqual(len(groups), 13)
         tasks = [key for tasks in groups.values() for key in tasks]
@@ -62,13 +62,38 @@ class DemoPlanTests(unittest.TestCase):
         from zipfile import ZipFile
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in ('src', 'tools', 'plan', 'tanduna', 'docs/models', 'scenarios'):
+            for name in ('src', 'tests', 'tools', 'plan', 'tanduna', 'docs', 'scenarios', '.github'):
                 shutil.copytree(ROOT / name, root / name)
+            for path in ROOT.glob('*.md'):
+                shutil.copyfile(path, root / path.name)
+            for pattern in ('README.md', '*/*.md', '*/*.py', '*/*.csv', '*/*.json', '*/*.sha256',
+                            '*/*/*.json', '*/*/*.csv'):
+                for path in (ROOT / 'research').glob(pattern):
+                    dest = root / path.relative_to(ROOT)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, dest)
             for name in ('LICENSE', 'grid-horizons.py', '.gitignore'):
                 shutil.copyfile(ROOT / name, root / name)
             subprocess.run([sys.executable, root / 'tools/build_release.py'], check=True, capture_output=True)
             with ZipFile(next(root.glob('releases/*/*-source.zip'))) as archive:
-                for name in ('quarter-plan', 'roadmap', 'board-observation'):
+                for name in ('quarter-plan', 'roadmap', 'board-observation', 'quests'):
                     path = f'tanduna/{name}.json'
                     self.assertIn(path, archive.namelist())
                     self.assertEqual(archive.read(path), (ROOT / path).read_bytes())
+                unpacked = root / 'unpacked'
+                archive.extractall(unpacked)
+            import os
+            for command in (['-m', 'unittest', 'tests/test_license_hygiene.py'],
+                            ['tools/validate_plan.py'], ['tools/render_plan.py', '--check'],
+                            ['tools/validate_quests.py']):
+                with self.subTest(command=command):
+                    result = subprocess.run([sys.executable, *command], cwd=unpacked,
+                                            env=dict(os.environ, PYTHONPATH='src'),
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_reviewers_must_be_independent_of_the_author(self):
+        guide = (ROOT / 'docs/quests.md').read_text()
+        for term in ('outside the author', 'different families', 'current head',
+                     'Opus 5.5', 'Gemini 4 Neon', 'green CI', '(../.github/review-models.json)'):
+            self.assertIn(term, guide)

@@ -2,9 +2,11 @@
 
 On 11 December 2026, [Tanduna](https://tanduna.com/projects/grid-horizons/quests) listed 50 active quests. Follow the live brief for the full contract, current claim, model, size, manual checks and branch rules. These cards preserve the published checks. Commands are acceptance targets for the corresponding implementation. Many tests do not exist on main yet.
 
+The [12 December observation](../tanduna/board-observation.json) records the public project ID and wave membership. Offline checks compare local copies only. They cannot authenticate the observation or confirm current status. For a fresh comparison, read the project and every open quest from Tanduna and group the quest codes by published wave.
+
 Read “After” as merged prerequisites. Four gates cross plan boundaries (08 → 98, 09 → 99, 10 → 101 and 102). GH-Q05, GH-Q06 and GH-Q07 remain conditional inputs to 94, 87/89 and 82 respectively. Keep shared files on the latest main. In particular, coordinate edits to the lab CLI and report. See [the machine-readable order](../tanduna/quarter-plan.json).
 
-Write the failing check first. Work only in the listed paths. Preserve the licence, lineage, evaluator isolation, holdouts and tolerances. Retain failures and exclude infeasible candidates. Use original synthetic data unless explicit rights permit a research input. No operational use. Require green CI and independent Opus 5.5 and Gemini 4 Neon approval on the current head before merge. Verify merged evidence before changing quest state.
+Write the failing check first. Work only in the listed paths. Preserve the licence, lineage, evaluator isolation, holdouts and tolerances. Retain failures and exclude infeasible candidates. Use original synthetic data unless explicit rights permit a research input. No operational use. Before merge, require green CI and two independent approvals on the current head. Both reviewers must be outside the author's model family and from different families under the [active model list](../.github/review-models.json). For an OpenAI author, require Opus 5.5 and Gemini 4 Neon. Verify merged evidence before changing quest state.
 
 ## GH-Q63
 
