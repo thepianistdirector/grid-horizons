@@ -38,6 +38,7 @@ def parser() -> argparse.ArgumentParser:
         description="Offline fictional feeder studies. Approximate model only; no real-grid advice.")
     result.add_argument("--version", action="version", version="Grid Horizons " + __version__)
     sub = result.add_subparsers(dest="command", required=True)
+    sub.add_parser("plan", help="Reconcile fictional demand forecasts offline. See plan --help.")
     sub.add_parser("lab", help="AC feeder studies, sensitivity campaigns and offline workbench; lab --help")
     example = sub.add_parser("example", help="write the editable original synthetic scenario")
     example.add_argument("--output", required=True, type=Path, help="new JSON file; existing files are never overwritten")
@@ -79,6 +80,9 @@ def brief_study(summary: dict, path: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     arguments = sys.argv[1:] if argv is None else argv
+    if arguments and arguments[0] == "plan":
+        from .planning_cli import main as planning_main
+        return planning_main(arguments[1:])
     if arguments and arguments[0] == "lab":
         from .lab import main as lab_main
         return lab_main(arguments[1:])
