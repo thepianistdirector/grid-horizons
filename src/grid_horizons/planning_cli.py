@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import comparison, forecast, planning_trace, portfolio
+from . import comparison, forecast, planning_review, planning_trace, portfolio
 from .contracts import load_json
 
 
@@ -19,7 +19,8 @@ def emit(value, output=None):
 def main(argv):
     parser = argparse.ArgumentParser(prog='grid-horizons plan', description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
-    for name in ('example', 'reconcile', 'prepare', 'solve', 'compare', 'explain', 'case', 'verify'):
+    for name in ('example', 'reconcile', 'prepare', 'solve', 'compare', 'explain', 'case', 'verify',
+                 'suggest', 'preview', 'accept'):
         command = commands.add_parser(name)
         if name != 'example':
             command.add_argument('input', type=Path)
@@ -29,13 +30,25 @@ def main(argv):
             command.add_argument('--option', required=True, choices=['none', *portfolio.PROJECTS])
         if name == 'verify':
             command.add_argument('calendar', type=Path)
-        if name == 'compare':
+        if name in ('preview', 'accept'):
+            command.add_argument('proposal', type=Path)
+        if name == 'accept':
+            command.add_argument('--review', required=True, help='Exact review_sha256 from preview')
+        if name in ('compare', 'suggest'):
             command.add_argument('--site', required=True)
-        command.add_argument('--output', type=Path)
+        command.add_argument('--output', type=Path, required=name == 'accept')
     args = parser.parse_args(argv)
     try:
         if args.action == 'example':
             result = forecast.example()
+        elif args.action == 'suggest':
+            result = planning_review.suggest(load_json(args.input), args.site)
+        elif args.action in ('preview', 'accept'):
+            study, proposal = load_json(args.input), load_json(args.proposal)
+            if args.action == 'preview':
+                result = planning_review.preview(study, proposal)
+            else:
+                result = planning_review.accept(study, proposal, args.review)
         elif args.action == 'verify':
             result = planning_trace.verify(load_json(args.input), load_json(args.calendar, 16 * 1024 * 1024))
         elif args.action in ('case', 'explain'):
