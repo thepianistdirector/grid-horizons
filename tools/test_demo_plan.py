@@ -32,3 +32,13 @@ class DemoPlanTests(unittest.TestCase):
             self.assertIn(wave['outcome'], roadmap)
         for quarter in json.loads((ROOT / 'tanduna/roadmap.json').read_text())['quarters']:
             self.assertIn(quarter['summary'], roadmap)
+
+    def test_planning_ambition_and_quest_boundaries(self):
+        roadmap = (ROOT / 'ROADMAP.md').read_text()
+        for phrase in ('2036', '10,000', '69/123', 'seasonal', '20%', 'infeasible run'):
+            self.assertIn(phrase, roadmap)
+        brief = (ROOT / 'docs/investment-roadmap.md').read_text()
+        self.assertEqual(len(re.findall(r'^## Wave [1-6] ', brief, re.M)), 6)
+        for wave in brief.split('\n## Wave ')[1:]:
+            for term in ('First test', 'Proof', 'Exclude', 'GH-Q', 'python3'):
+                self.assertIn(term, wave)

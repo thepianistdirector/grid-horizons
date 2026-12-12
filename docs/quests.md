@@ -828,6 +828,7 @@ PYTHONPATH=src python3 -m unittest tests/test_pareto_view.py -v
 - **Paths** — `research/ieee33-policy-search/`, `tests/test_ieee33_policy_search.py`
 - **Check** — The results manifest records the sha256 of the committed preregistration, and the test fails when either changes.
 - **Check** — Every reported number is reproduced by the rerun script.
+- **Proposed M6 evidence** — Test whether the sign of A minus B in total loss (kWh) reverses across two preregistered held-out seasonal cases. Require both policies to be feasible in both cases and both gaps to exceed the declared tolerance. Report a tie, no reversal or an unresolved solve honestly. For independent replay on a rights-cleared IEEE 33-bus feeder, freeze the input, build and protocol hashes. Reproduce both signed loss gaps and one separate infeasible run with its first violating component, interval, value and limit. Keep that run out of the frontier. A labelled substitute leaves public-feeder replay open.
 - **Check** — Only held-out days are used for the reported frontier, and infeasible policies never appear on it.
 - **Check** — The report states whether the real IEEE 33-bus data or the labelled stand-in was used.
 

@@ -4,6 +4,8 @@ Generated from `plan/tasks.json`; regenerate with `python3 tools/render_plan.py`
 
 ## In plain words
 
+By 2036, give every country and large energy user a revisable 20-year investment plan. Governments, utilities, factories and data centers can reconcile conflicting forecasts, compare dated portfolios and see who invests first, when to delay or retire a project and which evidence would change the choice. See the [first six planning waves](docs/investment-roadmap.md).
+
 **Why is there no ranking when two schedules pass?** Run the [synthetic day](README.md), inspect branch 0–1 at interval 73 and check the input and solver tolerance. The baseline breaks its current limit. The lab withholds the entire ranking even though storage passes.
 
 The [public board](https://tanduna.com/projects/grid-horizons) on 11 December 2026 showed **50 open quests in 13 active waves**, 21 available, none claimed or complete. Of 103 records, 53 were cancelled or replaced. The 255 programme contracts below have their own evidence history. A merged contribution to one does not complete the other.
@@ -107,40 +109,45 @@ Compare locked days and synthetic outages at equal budgets. Replay the archive, 
 - Repeat seeds 17 and 23 at 24 and 96 intervals across Linux and macOS on CPython 3.12–3.14. Name every differing file and field.
 - Recheck all three RC4 studies and publish pass, fail or blocked for each. Record rights decisions before importing a feeder.
 - Compare a cleared IEEE 33-bus case with pinned engines or record a blocker. A labelled synthetic replacement tests plumbing only.
+- Compare three capital options and no build on a fictional five-node case. Recover from a wrong agent suggestion and verify a rights-cleared 33-bus reference or document why it is blocked.
 
 **Q2 · Mar–May 2027 · Account for a week of energy.** A researcher can follow a seven-day battery trajectory across midnight and explain a thermal or voltage constraint.
 
 - Recompute the ledger within 1e-6 kWh and a steady hot spot within 0.1 K. Report every failure.
 - Measure the 14-day case and 150-bus bound with runner details. Reject bus 151.
 - Compare IEEE 69/123 and SimBench LV/MV where rights and model fit allow. Record per-phase gaps and every omission.
+- Compare generation, transformer and efficiency options on seasonal IEEE 69/123-bus and SimBench cases with a second solver and two interoperable clients.
 
 **Q3 · Jun–Aug 2027 · Test against unseen days.** A student can see whether the same conclusion survives four seasonal weeks, locked demand and solar cases, and synthetic single-branch outages.
 
 - Lock input hashes before tuning. Reject split overlap and check energy after timing shifts.
 - Show binding limits, unserved kWh and counts of failed solves alongside held-out percentiles. Keep every attempted case.
 - Compare matched cases with pinned pandapower and OpenDSS using predeclared tolerances. Publish discrepancies.
+- Search 20-year sequences under lead times, annual budgets, service floors and alternative industrial forecasts. Switch agents midway and reproduce a decision disconnected.
 
 **Q4 · Sep–Nov 2027 · Defend a comparison.** A reviewer can reconstruct a loss versus peak-import frontier and verify one offline archive from a preregistered comparison.
 
 - Merge the protocol before results. Count every solver call against equal budgets. Report the held-out frontier with zero infeasible points.
 - Reject a tampered artifact by name and reproduce the offline chart from verified records.
 - Seek independent replay of all three RC4 studies and a public IEEE feeder with CI green. Keep human first-use and qualified review as separate release gates.
+- Test whether the sign of A minus B in total loss (kWh) reverses across two preregistered held-out seasonal cases. Require both policies to be feasible in both cases and both gaps to exceed the declared tolerance. Report a tie, no reversal or an unresolved solve honestly.
+- Ask an independent contributor to extend an adapter. Replay ten historical decisions using only evidence available at each date. Test the hypothesis of 20% more feasible connections at equal cost. Report failures, uncertainty, stranded capacity and deferred expenditure.
 
 ## In 3 years
 
-Three-year target — courses and journals can reuse independently checked cases. Document ten course replications and a library of 30 rights-cleared cases with uncertainty and disagreement logs. Publish balanced and unbalanced teaching exercises with explicit equipment assumptions.
+2029 target — reconcile ten regional and industrial expansion plans against successive demand vintages and later observed demand. Three-year target — courses and journals can reuse independently checked cases. Document ten course replications and a library of 30 rights-cleared cases with uncertainty and disagreement logs. Publish balanced and unbalanced teaching exercises with explicit equipment assumptions.
 
 ## In 5 years
 
-Five-year target — independent simulators can compare against an open collection of versioned tests. Have two independent engines regularly publish matching results or documented differences on the same inputs. Preserve old build identities and failed cases so a reader can reproduce a disputed result offline.
+2031 target — adapt 10,000 versioned reference cases to local conditions and let regional and industrial planners negotiate shared budgets and the cost of waiting. Five-year target — independent simulators can compare against an open collection of versioned tests. Have two independent engines regularly publish matching results or documented differences on the same inputs. Preserve old build identities and failed cases so a reader can reproduce a disputed result offline.
 
 ## Why Grid Horizons exists
 
-Distribution-grid decarbonization research (rooftop solar, EVs, heat pumps, batteries, and voltage regulation) is trapped between expensive, opaque proprietary desktop tools that students and independent researchers cannot audit or share reproducibly, and fragile scripts whose winning schedules silently violate voltage/thermal limits or hide conversion losses. Grid Horizons exists to make auditable, byte-reproducible distribution-grid studies the open default—runnable on any plain laptop with zero proprietary licenses and zero cloud accounts.
+By 2036, give every country and large energy user a revisable 20-year investment plan. Governments, utilities, factories and data centers can reconcile conflicting forecasts, compare dated portfolios and see who invests first, when to delay or retire a project and which evidence would change the choice.
 
 ## 12-month vision
 
-Within 12 months, Grid Horizons becomes the open gold standard for distribution-grid storage, tap, and DER engineering studies on Linux and macOS (CPython 3.12+): researchers, students, and scientific Python developers can load canonical public feeders (IEEE 33/69/123-bus and SimBench LV/MV networks), run multi-day and seasonal nonlinear AC + transformer thermal/loss + storage/tap studies, cross-validate every trajectory against pinned reference solvers (pandapower / OpenDSS), stress-test policies under weather/load uncertainty and simulation-only N-1 contingencies, discover held-out multi-objective Pareto frontiers under matched-budget policy search, and hand any reviewer a single checksum-verified archive (study.zip + offline interactive HTML workbench) that replays byte-for-byte with one command.
+Test dated investment alternatives against reproducible physical, financial and service constraints. Preserve the independent AC checks, public-feeder rights, locked holdouts and matched search budgets below. All outcomes are research targets.
 
 ### What must be true to hit it
 
@@ -152,7 +159,7 @@ Within 12 months, Grid Horizons becomes the open gold standard for distribution-
 
 ### First users and contributors
 
-Electrical engineering researchers, university students, and scientific Python developers seeking reproducible, auditable distribution-grid simulations without proprietary licenses.
+Public planning teams, utilities and large energy users alongside students, teachers, researchers and scientific Python contributors. Use only fictional or rights-cleared research inputs.
 
 ### First post-launch stable release proof
 
@@ -229,6 +236,8 @@ Observable outcomes:
 - Pluggable searchers (grid, random, evolutionary/surrogate, rule-based) share an enforced evaluation counter and produce matched-budget comparison reports.
 - Pareto frontier extractor trades off total loss, peak import, DER hosting capacity, and holdout robustness while strictly excluding every infeasible candidate.
 - Accessible offline HTML/SVG workbench renders interactive Pareto fronts, sensitivity tornadoes, bus-voltage heatmaps, and failure disclosures, passing automated accessibility checks.
+- Trace M3 feeder admission (GH-Q81) and the M5 seasonal evidence (GH-Q95) to the M6 comparison (GH-Q102). Keep IEEE 69/123 and SimBench LV/MV as scale targets (GH-Q94, GH-Q91 and GH-Q79). A five-bus exercise cannot establish benchmark agreement.
+- For independent replay on a rights-cleared IEEE 33-bus feeder, freeze the input, build and protocol hashes. Reproduce both signed loss gaps and one separate infeasible run with its first violating component, interval, value and limit. Keep that run out of the frontier. A labelled substitute leaves public-feeder replay open.
 
 ## Canonical programme waves
 

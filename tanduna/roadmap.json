@@ -1,5 +1,5 @@
 {
-  "vision": "Can a classmate explain exactly why a simulated feeder crossed a limit? Make each answer traceable to inputs, units, solver settings and independent checks on an ordinary laptop.",
+  "vision": "By 2036, give every country and large energy user a revisable 20-year investment plan. Governments, utilities, factories and data centers can reconcile conflicting forecasts, compare dated portfolios and see who invests first, when to delay or retire a project and which evidence would change the choice.",
   "horizons": [
     {
       "label": "12 months",
@@ -8,7 +8,11 @@
         "A student can change a limit, locate the crossing and give a classmate the same evidence. A reviewer can distinguish a hash check from a replay.",
         "A researcher can follow a seven-day battery trajectory across midnight and explain a thermal or voltage constraint.",
         "A student can see whether the same conclusion survives four seasonal weeks, locked demand and solar cases, and synthetic single-branch outages.",
-        "A reviewer can reconstruct a loss versus peak-import frontier and verify one offline archive from a preregistered comparison."
+        "A reviewer can reconstruct a loss versus peak-import frontier and verify one offline archive from a preregistered comparison.",
+        "Compare three capital options and no build on a fictional five-node case. Recover from a wrong agent suggestion and verify a rights-cleared 33-bus reference or document why it is blocked.",
+        "Compare generation, transformer and efficiency options on seasonal IEEE 69/123-bus and SimBench cases with a second solver and two interoperable clients.",
+        "Search 20-year sequences under lead times, annual budgets, service floors and alternative industrial forecasts. Switch agents midway and reproduce a decision disconnected.",
+        "Ask an independent contributor to extend an adapter. Replay ten historical decisions using only evidence available at each date. Test the hypothesis of 20% more feasible connections at equal cost. Report failures, uncertainty, stranded capacity and deferred expenditure."
       ]
     },
     {
@@ -16,7 +20,8 @@
       "summary": "Three-year target — courses and journals can reuse independently checked cases.",
       "goals": [
         "Document ten course replications and a library of 30 rights-cleared cases with uncertainty and disagreement logs.",
-        "Publish balanced and unbalanced teaching exercises with explicit equipment assumptions."
+        "Publish balanced and unbalanced teaching exercises with explicit equipment assumptions.",
+        "2029 target — reconcile ten regional and industrial expansion plans against successive demand vintages and later observed demand."
       ]
     },
     {
@@ -24,7 +29,8 @@
       "summary": "Five-year target — independent simulators can compare against an open collection of versioned tests.",
       "goals": [
         "Have two independent engines regularly publish matching results or documented differences on the same inputs.",
-        "Preserve old build identities and failed cases so a reader can reproduce a disputed result offline."
+        "Preserve old build identities and failed cases so a reader can reproduce a disputed result offline.",
+        "2031 target — adapt 10,000 versioned reference cases to local conditions and let regional and industrial planners negotiate shared budgets and the cost of waiting."
       ]
     }
   ],
@@ -37,7 +43,8 @@
       "goals": [
         "Repeat seeds 17 and 23 at 24 and 96 intervals across Linux and macOS on CPython 3.12–3.14. Name every differing file and field.",
         "Recheck all three RC4 studies and publish pass, fail or blocked for each. Record rights decisions before importing a feeder.",
-        "Compare a cleared IEEE 33-bus case with pinned engines or record a blocker. A labelled synthetic replacement tests plumbing only."
+        "Compare a cleared IEEE 33-bus case with pinned engines or record a blocker. A labelled synthetic replacement tests plumbing only.",
+        "Compare three capital options and no build on a fictional five-node case. Recover from a wrong agent suggestion and verify a rights-cleared 33-bus reference or document why it is blocked."
       ]
     },
     {
@@ -48,7 +55,8 @@
       "goals": [
         "Recompute the ledger within 1e-6 kWh and a steady hot spot within 0.1 K. Report every failure.",
         "Measure the 14-day case and 150-bus bound with runner details. Reject bus 151.",
-        "Compare IEEE 69/123 and SimBench LV/MV where rights and model fit allow. Record per-phase gaps and every omission."
+        "Compare IEEE 69/123 and SimBench LV/MV where rights and model fit allow. Record per-phase gaps and every omission.",
+        "Compare generation, transformer and efficiency options on seasonal IEEE 69/123-bus and SimBench cases with a second solver and two interoperable clients."
       ]
     },
     {
@@ -59,7 +67,8 @@
       "goals": [
         "Lock input hashes before tuning. Reject split overlap and check energy after timing shifts.",
         "Show binding limits, unserved kWh and counts of failed solves alongside held-out percentiles. Keep every attempted case.",
-        "Compare matched cases with pinned pandapower and OpenDSS using predeclared tolerances. Publish discrepancies."
+        "Compare matched cases with pinned pandapower and OpenDSS using predeclared tolerances. Publish discrepancies.",
+        "Search 20-year sequences under lead times, annual budgets, service floors and alternative industrial forecasts. Switch agents midway and reproduce a decision disconnected."
       ]
     },
     {
@@ -70,7 +79,9 @@
       "goals": [
         "Merge the protocol before results. Count every solver call against equal budgets. Report the held-out frontier with zero infeasible points.",
         "Reject a tampered artifact by name and reproduce the offline chart from verified records.",
-        "Seek independent replay of all three RC4 studies and a public IEEE feeder with CI green. Keep human first-use and qualified review as separate release gates."
+        "Seek independent replay of all three RC4 studies and a public IEEE feeder with CI green. Keep human first-use and qualified review as separate release gates.",
+        "Test whether the sign of A minus B in total loss (kWh) reverses across two preregistered held-out seasonal cases. Require both policies to be feasible in both cases and both gaps to exceed the declared tolerance. Report a tie, no reversal or an unresolved solve honestly.",
+        "Ask an independent contributor to extend an adapter. Replay ten historical decisions using only evidence available at each date. Test the hypothesis of 20% more feasible connections at equal cost. Report failures, uncertainty, stranded capacity and deferred expenditure."
       ]
     }
   ]
