@@ -157,3 +157,31 @@ class TrajectoryExport(unittest.TestCase):
         run(self.scenario, self.study)
         self.invoke(2)
         self.assertFalse(self.destination.exists())
+
+    def test_mixed_invalid_policy_exports_only_verified_trajectories(self):
+        s = self.scenario
+        for field in ('load_kw', 'reactive_kvar', 'solar_kw'):
+            s[field] = [[0.] * 13 for _ in range(24)]
+        s['policies'] = s['policies'][:2]
+        s['policies'][1]['dispatch_kw'] = [5.] + [0.] * 23
+        s['solver']['tolerance'] = .001
+        summary = run(s, self.study)
+        self.assertIn('residual', summary['policies'][1]['invalid'][0]['reason'])
+        self.assertEqual(self.invoke()['states'], dict(baseline='COMPLETED_VALID', storage='INVALID_RESULT'))
+        for table, count in [('voltage', 13), ('loading', 12)]:
+            self.assertEqual(len(self.rows(f'baseline-{table}.csv')), 1 + 24 * count)
+            self.assertEqual(len(self.rows(f'storage-{table}.csv')), 1)
+
+    def test_reject_rehashed_conflicting_prefix_before_export(self):
+        from grid_horizons import lab
+        run(self.scenario, self.study, stop_after=5)
+        path = self.study / 'baseline.json'
+        record = lab.read(path)
+        record['raw']['rows'].pop()
+        path.write_bytes(lab.data_bytes(record))
+        index = self.study / 'checksums.json'
+        hashes = lab.read(index)
+        hashes[path.name] = lab.sha(path.read_bytes())
+        index.write_bytes(lab.data_bytes(hashes))
+        self.invoke(2)
+        self.assertFalse(self.destination.exists())

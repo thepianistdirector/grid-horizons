@@ -14,7 +14,9 @@ from pathlib import Path
 from . import ac
 from .ac_check import evaluate
 from .assets import build_identity
-from .contracts import canonical_bytes, decode_json
+from .contracts import canonical_bytes, decode_json, finite, object_fields
+
+RANKING_OBJECTIVE = 'network plus storage conversion loss kWh; only feasible candidates and feasible baseline'
 
 
 def data_bytes(x): return (json.dumps(x,sort_keys=True,indent=2,allow_nan=False)+'\n').encode()
@@ -40,7 +42,7 @@ def run(s,out,stop_after=None):
     valid=[x for x in policies if x['state']=='COMPLETED_VALID']
     base=next(x for x in policies if x['policy']=='baseline')
     ranking=sorted(valid,key=lambda x:x['metrics']['total_loss_kwh']) if base['state']=='COMPLETED_VALID' else []
-    summary=dict(schema='grid-horizons.ac-summary/v2',name=s['name'],policies=policies,ranking=[x['policy'] for x in ranking],ranking_objective='network plus storage conversion loss kWh; only feasible candidates and feasible baseline',seconds=time.perf_counter()-start)
+    summary=dict(schema='grid-horizons.ac-summary/v2',name=s['name'],policies=policies,ranking=[x['policy'] for x in ranking],ranking_objective=RANKING_OBJECTIVE,seconds=time.perf_counter()-start)
     write(out/'summary.json',summary)
     from .lab_report import render
     (out/'report.html').write_text(render(s,summary),encoding='utf-8')
@@ -56,9 +58,14 @@ def verify_policy(s, p, record):
         raise ValueError('policy binding mismatch')
     raw = record['raw']
     if raw['state'] == 'SOLVED':
+        object_fields(raw, {'state', 'rows'}, 'solved policy')
+        if not isinstance(raw['rows'], list) or len(raw['rows']) != len(s['dt_hours']):
+            raise ValueError('incomplete solved trajectory')
         if any(type(row['interval']) is not int or type(row['tap']) is not int for row in raw['rows']):
             raise ValueError('invalid interval or tap type')
         ev = evaluate(s, p, raw)
+        if ev['state'] == 'INVALID_RESULT' and canonical_bytes(raw) != canonical_bytes(ac.produce(s, p)):
+            raise ValueError('invalid result differs from replay')
         if canonical_bytes(ev) != canonical_bytes(record['evaluation']):
             raise ValueError('independent evaluation mismatch')
     else:
@@ -72,6 +79,27 @@ def verify_policy(s, p, record):
         if canonical_bytes(ev) != canonical_bytes(record['evaluation']):
             raise ValueError('failure evaluation mismatch')
     return ev
+
+
+def verify_boundaries(outcomes):
+    # A single stop applies to every policy. A solver may fail before reaching it.
+    stop = next((length for state, length in outcomes if state == 'CANCELLED'), None)
+    if stop is not None:
+        for state, length in outcomes:
+            if state == 'FAILED_SOLVER' and length < stop:
+                continue
+            if state != 'CANCELLED' or length != stop:
+                raise ValueError('inconsistent cancellation boundary across policies')
+
+
+def verify_summary_fields(summary):
+    fields = {'schema', 'name', 'policies', 'ranking', 'ranking_objective', 'seconds'}
+    object_fields(summary, fields, 'summary')
+    if summary['schema'] != 'grid-horizons.ac-summary/v2':
+        raise ValueError('unexpected summary schema')
+    if summary['ranking_objective'] != RANKING_OBJECTIVE:
+        raise ValueError('unexpected ranking_objective')
+    finite(summary['seconds'], 'summary.seconds', lower=0)
 
 
 def verified_ranking(evaluations):
@@ -92,11 +120,15 @@ def verify(path):
     if m['schema']!='grid-horizons.ac-study/v2' or m['scenario_sha256']!=sha(data_bytes(s)): raise ValueError('manifest mismatch')
     if m['identity']['build']['implementation_sha256']!=identity()['build']['implementation_sha256']: raise ValueError('different implementation; reopen with original packaged build')
     summary=read(path/'summary.json')
+    verify_summary_fields(summary)
+    outcomes = []
     evaluations=[]
     for p in s['policies']:
         record=read(path/(p['id']+'.json'))
         ev = verify_policy(s, p, record)
+        outcomes.append((record['raw']['state'], len(record['raw']['rows'])))
         evaluations.append(dict(policy=p['id'],**ev))
+    verify_boundaries(outcomes)
     if canonical_bytes(summary['policies']) != canonical_bytes(evaluations) or summary['name']!=s['name']: raise ValueError('summary mismatch')
     ranking = verified_ranking(evaluations)
     if ranking!=summary['ranking']: raise ValueError('ranking mismatch')
@@ -119,8 +151,6 @@ def export_csv(path, output):
     states = {p['policy']: p['state'] for p in summary['policies']}
     if len({name.casefold() for name in states}) != len(states):
         raise ValueError('policy names collide on case-insensitive filesystems')
-    if 'INVALID_RESULT' in states.values():
-        raise ValueError('cannot export an invalid evaluation')
     output.mkdir(parents=True, exist_ok=False)
     for policy in summary['policies']:
         name = policy['policy']
@@ -130,7 +160,9 @@ def export_csv(path, output):
             loading = csv.writer(lines)
             voltage.writerow(['interval', 'dt_hours', 'state', 'bus', 'voltage_pu'])
             loading.writerow(['interval', 'dt_hours', 'state', 'parent', 'child', 'loading_ratio'])
-            # Failed and cancelled attempts retain headers only. Never export raw prefixes.
+            # Preserve diagnostics in the response, never emit unverified samples.
+            if policy['state'] not in ('COMPLETED_VALID', 'COMPLETED_INFEASIBLE'):
+                continue
             for row in policy['intervals']:
                 prefix = [row['interval'], row['dt_hours'], policy['state']]
                 for bus, value in enumerate(row['voltage_pu']):
