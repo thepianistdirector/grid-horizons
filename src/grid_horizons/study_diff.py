@@ -27,7 +27,7 @@ def describe(study, scenario, summary):
         raw = lab.read(study / (name + '.json'))['raw']
         solved = entry['state'] in ('COMPLETED_VALID', 'COMPLETED_INFEASIBLE')
         details[name] = dict(
-            state=entry['state'], failed_interval=raw.get('failed_interval'),
+            state=entry['state'], failed_interval=raw['failed_interval'] if entry['state'] == 'FAILED_SOLVER' else None,
             error=entry.get('error'), invalid=entry['invalid'],
             recorded_intervals=len(raw['rows']),
             first_violation=next(iter(entry['violations']), None),

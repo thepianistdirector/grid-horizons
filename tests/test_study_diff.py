@@ -119,3 +119,38 @@ class StudyDiff(unittest.TestCase):
         scenario['policies'][0]['dispatch_kw'][0] = -0.0
         lab.run(scenario, self.right)
         self.assertEqual([x['path'] for x in self.compare()['inputs']], ['policies[0].dispatch_kw[0]'])
+
+    def replace_raw(self, policy, raw):
+        path = self.right / (policy + '.json')
+        path.write_bytes(lab.data_bytes(dict(lab.read(path), raw=raw)))
+        index = self.right / 'checksums.json'
+        hashes = lab.read(index)
+        hashes[path.name] = lab.sha(path.read_bytes())
+        index.write_bytes(lab.data_bytes(hashes))
+
+    def test_solved_record_cannot_claim_a_failed_interval(self):
+        lab.run(ac.example(), self.right)
+        raw = lab.read(self.right / 'baseline.json')['raw']
+        for extra in (dict(failed_interval=95), dict(error='iteration budget exhausted')):
+            with self.subTest(extra=extra):
+                self.replace_raw('baseline', dict(raw, **extra))
+                self.compare(2)
+
+    def test_cancellation_is_one_boundary_for_all_policies(self):
+        scenario = ac.example()
+        lab.run(scenario, self.right, stop_after=5)
+        self.compare()
+        self.replace_raw('storage', ac.produce(scenario, scenario['policies'][1], 10))
+        self.compare(2)
+
+    def test_failure_must_precede_the_shared_stop(self):
+        s = ac.example(steps=24)
+        for field in ('load_kw', 'reactive_kvar', 'solar_kw'):
+            s[field] = [[0.] * 13 for _ in range(24)]
+        s['policies'] = s['policies'][:2]
+        s['solver']['max_iterations'] = 1
+        s['policies'][1]['dispatch_kw'] = [0.] * 5 + [5.] + [0.] * 18
+        lab.run(s, self.right, stop_after=6)
+        self.assertEqual(self.compare()['policies']['storage']['after']['failed_interval'], 5)
+        self.replace_raw('baseline', ac.produce(s, s['policies'][0], 5))
+        self.compare(2)
