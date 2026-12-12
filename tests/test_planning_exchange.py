@@ -68,3 +68,16 @@ class ExchangeTests(unittest.TestCase):
             exchange.export(broken, self.directory)
         self.assertFalse(self.directory.exists())
         self.assertEqual(exchange.render(self.study), exchange.render(self.study))
+
+    def test_runtime_is_only_in_replay_packet_and_checked_before_solve(self):
+        from unittest.mock import patch
+        self.assertNotIn(b'"identity"', exchange.render(self.study)['manifest.json'])
+        exchange.export(self.study, self.directory, include_study=True)
+        index = self.directory / 'manifest.json'
+        manifest = lab.read(index)
+        self.assertEqual(manifest.get('identity'), lab.identity())
+        manifest['identity']['python'] = 'other'
+        index.write_bytes(lab.data_bytes(manifest))
+        with patch.object(portfolio, 'solve', side_effect=AssertionError('unexpected replay')):
+            with self.assertRaisesRegex(ValueError, 'different build'):
+                exchange.verify(self.directory)

@@ -39,7 +39,7 @@ python3 grid-horizons.py plan compare study.json --site data-center --output alt
 
 Each run changes only the overlap selection for that site. The shared comparison keeps an option only if both runs find it feasible. In the example, the utility baseline passes and the consumer baseline fails. Both admit a 2034 reinforcement. The extra discounted capital relative to the utility-only choice is USD 98,724.30. Relative to the consumer-only choice it is zero. These differences quantify the price of satisfying both assumptions without assigning either a probability.
 
-Inspect `wait_one_year.outcomes`. Deferring that same project to 2035 breaks the consumer case in winter 2034. The lower present cost of the late project is therefore ineligible as a saving. An unresolved comparison has no implied premium. The full alternative list retains exclusions and both sources' diagnostics.
+Inspect `wait_one_year.outcomes` as a feasibility check. A later feasible date for the same project would already win on discounting or the tie rule. Deferring that same project to 2035 breaks the consumer case in winter 2034. The lower present cost of the late project is therefore ineligible as a saving. An unresolved comparison has no implied premium. The full alternative list retains exclusions and both sources' diagnostics.
 
 ## Audit a result
 
@@ -53,7 +53,7 @@ python3 grid-horizons.py lab run winter.json --output winter-day
 python3 grid-horizons.py lab verify winter-day
 ```
 
-Open `winter-day/report.html` at interval 1. Match the current ratio in the first branch to `intervals[1].branch_loading[0]` in the explanation. Compare the complex power residual with 1e-7 pu, the solver update with 1e-10 pu and the day energy residual with 1e-6 kWh. For a build date use `none` before commissioning and the project name on or after commissioning. A scenario digest uses canonical JSON, independent of indentation.
+Open `winter-day/report.html` at interval 1. Match the current ratio in the first branch to `intervals[1].branch_loading[0]` in the explanation. Compare the complex power residual with 1e-7 pu, the solver update with 1e-10 pu and the day energy residual with 1e-6 kWh. For a build date use `none` before commissioning and the project name on or after commissioning. The scenario hash uses the exact lab serialization of scenario.json, including the trailing newline. The study input hash uses compact canonical JSON. The calendar records the lab build and runtime identity. A different or missing identity blocks replay before the solver runs.
 
 ## Present a decision offline
 

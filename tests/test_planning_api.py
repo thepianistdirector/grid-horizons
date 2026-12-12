@@ -74,3 +74,23 @@ class AgentTests(unittest.TestCase):
         self.assertEqual([responses[i]['error']['code'] for i in [0, 2, 3, 4, 5]],
                          [-32600, -32700, -32700, -32602, -32601])
         self.assertEqual(responses[-1]['result'], {})
+
+    def test_unexpected_tool_failure_keeps_session_alive_without_details(self):
+        from unittest.mock import patch
+        from grid_horizons.planning_mcp import Session
+        session = Session()
+        session.handle(INIT)
+        session.handle(READY)
+        with patch.object(planning_api, 'invoke', side_effect=RuntimeError('private detail')):
+            error = session.handle(rpc(3, 'tools/call', name='example'))
+        self.assertEqual(error['error']['code'], -32603)
+        self.assertNotIn('private detail', json.dumps(error))
+        self.assertEqual(session.handle(rpc(4, 'ping'))['result'], {})
+
+    def test_whole_valued_continuous_numbers_survive_stdio(self):
+        client = json.loads(json.dumps(self.study), parse_float=lambda x: int(x[:-2]) if x.endswith('.0') else float(x))
+        _, suggested = run(INIT, READY, rpc(2, 'tools/call', name='suggest',
+                                            arguments=dict(study=client, site='data-center')))
+        proposal = suggested['result']['structuredContent']
+        review = planning_api.invoke('preview', dict(study=self.study, proposal=proposal))
+        self.assertEqual(review['after']['decision'], 'ABANDON')

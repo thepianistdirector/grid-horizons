@@ -68,3 +68,10 @@ class ReportTests(unittest.TestCase):
             output.write_text('kept')
             self.assertEqual(subprocess.run(cmd, cwd=root, capture_output=True).returncode, 2)
             self.assertEqual(output.read_text(), 'kept')
+
+    def test_small_breach_remains_distinct_and_hash_scope_is_explicit(self):
+        self.study['assumptions']['existing_limit_pu'] = 1.0173920084138282 / 1.0000002
+        html = self.render()
+        self.assertIn('1.0000002', html.split('class="note"')[1].split('</p>')[0])
+        self.assertIn('whole study variant', html)
+        self.assertNotIn('Eligible discounted saving', html)

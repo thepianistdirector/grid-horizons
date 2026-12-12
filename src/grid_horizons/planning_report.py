@@ -18,7 +18,7 @@ def _why(outcome):
     v = outcome['first_violation']
     if v:
         notes.append(f"{v['season']} {v['year']}, interval {v['interval']} · {v['reason']} "
-                     f"{v['value']:.6f} {v['unit']} (limit {v['limit']})")
+                     f"{v['value']:.12g} {v['unit']} (limit {v['limit']})")
     failure = outcome['first_failure']
     if failure:
         notes.append(f"{failure['state']} · {failure['season']} {failure['year']}, "
@@ -98,8 +98,7 @@ def _deferral(report):
     wait = report['wait_one_year']
     if not wait:
         return 'No one-year comparison within the horizon for the shared choice.'
-    saving = wait['feasible_saving_usd']
-    reason = 'No eligible saving' if saving is None else f'Eligible discounted saving · {_money(saving)}'
+    reason = 'No eligible saving' if wait['state'] == 'INFEASIBLE' else 'Savings unresolved'
     return (f"{LABELS[wait['option']]} in {wait['online_year']} · {wait['state']}. "
             f"{reason}.<br>{_exclusion(wait, 'both')}")
 
@@ -141,7 +140,7 @@ INCONCLUSIVE withholds preference when missing evidence could change it.
 Intervals 0–3 are six hours each. Solver update 1e-10 pu · power residual 1e-7 pu · energy 1e-6 kWh ·
 iteration limit {a['max_iterations']}.</p>
 <details><summary>Input fingerprints and replay</summary>
-<p>Original source for this site · {report['selected']}. Match canonical SHA-256 hashes before replaying.</p>
+<p>Original source for this site · {report['selected']}. Each date identifies a forecast vintage. Each SHA-256 identifies the whole study variant with that source selected. Match it before replaying.</p>
 <ul>{provenance}</ul><code>python3 grid-horizons.py plan compare study.json --site {escape(site)}</code>
 <p>For a failure, select its source in a fresh copy and use plan explain with that case's year, season and active
 option. Before commissioning use none. Keep both original forecasts for the replay.</p></details></footer>

@@ -30,7 +30,7 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(waiting['consumer']['first_violation']['year'], 2034)
         self.assertEqual(waiting['utility']['state'], 'FEASIBLE')
         self.assertEqual(result['wait_one_year']['state'], 'INFEASIBLE')
-        self.assertIsNone(result['wait_one_year']['feasible_saving_usd'])
+        self.assertNotIn('feasible_saving_usd', result['wait_one_year'])
 
     def test_unresolved_or_unaffordable_means_no_shared_choice(self):
         for key, state in [('annual_budget_usd', 'INFEASIBLE'), ('max_iterations', 'INCONCLUSIVE')]:
@@ -50,3 +50,10 @@ class CompareTests(unittest.TestCase):
         self.assertIsNone(result['wait_one_year'])
         with self.assertRaisesRegex(ValueError, 'overlap'):
             comparison.compare(data, 'hospital')
+
+    def test_one_shot_iterable_keeps_unresolved_contenders(self):
+        options = [dict(option='reinforce', online_year=2034, state=state, present_cost_usd=cost)
+                   for state, cost in [('FEASIBLE', 100), ('INCONCLUSIVE', 50)]]
+        _, choice, decision = portfolio.select(iter(options), 2037)
+        self.assertIsNone(choice)
+        self.assertEqual(decision, 'INCONCLUSIVE')
