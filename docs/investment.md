@@ -30,3 +30,13 @@ The first case reaches 1.017392 times the current limit on branch 0–1 in winte
 - ADVANCE, DELAY and KEEP compare the selected online year with the proposed year. ABANDON means no reinforcement within the horizon, possibly with another project instead. Check the preferred option. A later forecast can change any result.
 
 This is a fictional sensitivity exercise. Two days per year cannot establish annual energy, reliability, national adequacy or a real capital decision.
+
+## Which option survives both forecasts?
+
+```sh
+python3 grid-horizons.py plan compare study.json --site data-center --output alternatives.json
+```
+
+Each run changes only the overlap selection for that site. The shared comparison keeps an option only if both runs find it feasible. In the example, the utility baseline passes and the consumer baseline fails. Both admit a 2034 reinforcement. The extra discounted capital relative to the utility-only choice is USD 98,724.30. Relative to the consumer-only choice it is zero. These differences quantify the price of satisfying both assumptions without assigning either a probability.
+
+Inspect `wait_one_year.outcomes`. Deferring that same project to 2035 breaks the consumer case in winter 2034. The lower present cost of the late project is therefore ineligible as a saving. An unresolved comparison has no implied premium. The full alternative list retains exclusions and both sources' diagnostics.

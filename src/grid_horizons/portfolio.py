@@ -115,6 +115,25 @@ def _calendar(a, years, cases, option, online):
                 first_violation=violation, first_failure=failure)
 
 
+def select(options, planned_year):
+    """Rank eligible calendars and withhold a decision if a contender is unresolved."""
+    ranking = sorted((x for x in options if x['state'] == 'FEASIBLE'),
+                     key=lambda x: (x['present_cost_usd'], -(x['online_year'] or 0), x['option']))
+    # No preference if an unresolved, possibly feasible calendar could beat it.
+    preferred = ranking[0] if ranking else None
+    unresolved = [x for x in options if x['state'] == 'INCONCLUSIVE']
+    if any(not preferred or x['present_cost_usd'] <= preferred['present_cost_usd'] for x in unresolved):
+        preferred = None
+    if preferred is None:
+        decision = 'INCONCLUSIVE' if unresolved else 'INFEASIBLE'
+    elif preferred['option'] != 'reinforce':
+        decision = 'ABANDON'
+    else:
+        delta = preferred['online_year'] - planned_year
+        decision = 'ADVANCE' if delta < 0 else 'DELAY' if delta > 0 else 'KEEP'
+    return ranking, preferred, decision
+
+
 def solve(study):
     """Compare all single builds and no build under a discounted capital objective."""
     demand = validate(study)
@@ -128,20 +147,7 @@ def solve(study):
     baseline = _calendar(a, years, cases, 'none', None)
     options = [baseline] + [_calendar(a, years, cases, option, year)
                             for option in PROJECTS for year in years]
-    ranking = sorted((x for x in options if x['state'] == 'FEASIBLE'),
-                     key=lambda x: (x['present_cost_usd'], -(x['online_year'] or 0), x['option']))
-    # No preference if an unresolved, possibly feasible calendar could beat it.
-    preferred = ranking[0] if ranking else None
-    unresolved = [x for x in options if x['state'] == 'INCONCLUSIVE']
-    if any(not preferred or x['present_cost_usd'] <= preferred['present_cost_usd'] for x in unresolved):
-        preferred = None
-    if preferred is None:
-        decision = 'INCONCLUSIVE' if unresolved else 'INFEASIBLE'
-    elif preferred['option'] != 'reinforce':
-        decision = 'ABANDON'
-    else:
-        delta = preferred['online_year'] - a['planned_year']
-        decision = 'ADVANCE' if delta < 0 else 'DELAY' if delta > 0 else 'KEEP'
+    ranking, preferred, decision = select(options, a['planned_year'])
     violation, failure = baseline['first_violation'], baseline['first_failure']
     first = violation['year'] if violation and (not failure or failure['year'] > violation['year']) else None
     return dict(schema='grid-horizons.calendar/v1', input_sha256=digest(study),
