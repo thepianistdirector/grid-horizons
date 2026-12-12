@@ -154,3 +154,25 @@ class StudyDiff(unittest.TestCase):
         self.assertEqual(self.compare()['policies']['storage']['after']['failed_interval'], 5)
         self.replace_raw('baseline', ac.produce(s, s['policies'][0], 5))
         self.compare(2)
+
+    def test_solved_rows_must_replay_under_the_declared_budget(self):
+        scenario = ac.example()
+        scenario['branches'][0]['current_limit_pu'] = .95
+        self.assertTrue(lab.run(scenario, self.right)['ranking'])
+        scenario['solver']['max_iterations'] = 1
+        self.assertEqual(ac.produce(scenario, scenario['policies'][0])['state'], 'FAILED_SOLVER')
+        index = self.right / 'checksums.json'
+        hashes = lab.read(index)
+        manifest = lab.read(self.right / 'manifest.json')
+        manifest['scenario_sha256'] = lab.sha(lab.data_bytes(scenario))
+        for name, data in [('scenario.json', scenario), ('manifest.json', manifest)]:
+            payload = lab.data_bytes(data)
+            (self.right / name).write_bytes(payload)
+            hashes[name] = lab.sha(payload)
+        index.write_bytes(lab.data_bytes(hashes))
+        for policy in scenario['policies']:
+            raw = lab.read(self.right / (policy['id'] + '.json'))['raw']
+            for row in raw['rows']:
+                row.update(iterations=1, update_pu=0.)
+            self.replace_raw(policy['id'], raw)
+        self.assertIn('replay', self.compare(2)['error'])
