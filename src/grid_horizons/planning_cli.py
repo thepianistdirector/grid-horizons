@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import comparison, forecast, portfolio
+from . import comparison, forecast, planning_trace, portfolio
 from .contracts import load_json
 
 
@@ -19,10 +19,16 @@ def emit(value, output=None):
 def main(argv):
     parser = argparse.ArgumentParser(prog='grid-horizons plan', description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
-    for name in ('example', 'reconcile', 'prepare', 'solve', 'compare'):
+    for name in ('example', 'reconcile', 'prepare', 'solve', 'compare', 'explain', 'case', 'verify'):
         command = commands.add_parser(name)
         if name != 'example':
             command.add_argument('input', type=Path)
+        if name in ('case', 'explain'):
+            command.add_argument('--year', required=True, type=int)
+            command.add_argument('--season', required=True, choices=['winter', 'summer'])
+            command.add_argument('--option', required=True, choices=['none', *portfolio.PROJECTS])
+        if name == 'verify':
+            command.add_argument('calendar', type=Path)
         if name == 'compare':
             command.add_argument('--site', required=True)
         command.add_argument('--output', type=Path)
@@ -30,6 +36,11 @@ def main(argv):
     try:
         if args.action == 'example':
             result = forecast.example()
+        elif args.action == 'verify':
+            result = planning_trace.verify(load_json(args.input), load_json(args.calendar, 16 * 1024 * 1024))
+        elif args.action in ('case', 'explain'):
+            trace = planning_trace.case if args.action == 'case' else planning_trace.explain
+            result = trace(load_json(args.input), args.year, args.season, args.option)
         elif args.action == 'compare':
             result = comparison.compare(load_json(args.input), args.site)
         else:
