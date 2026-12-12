@@ -159,3 +159,25 @@ class ExplainTests(unittest.TestCase):
         self.rewrite('baseline.json', record)
         result = json.loads(self.cli('verify', self.study, '--explain', expected=2))
         self.assertIn('cancellation', result['failures'][0]['actual'])
+
+    def test_reject_false_convergence_even_with_matching_metrics(self):
+        lab.run(self.scenario, self.study)
+        record = lab.read(self.study / 'baseline.json')
+        record['raw']['rows'][0]['iterations'] = 1
+        self.rewrite('baseline.json', record)
+        self.cli('explain', self.study, '--json', expected=2)
+        result = json.loads(self.cli('verify', self.study, '--explain', expected=2))
+        self.assertEqual(result['failures'][0]['file'], 'baseline.json')
+        self.assertIn('replay', result['failures'][0]['actual'])
+
+    def test_overflowing_summary_metric_is_a_named_diagnostic(self):
+        summary = lab.run(self.scenario, self.study)
+        summary['policies'][0]['metrics']['max_loading'] = 'overflow'
+        payload = lab.data_bytes(summary).replace(b'"overflow"', b'1e999')
+        (self.study / 'summary.json').write_bytes(payload)
+        index = self.study / 'checksums.json'
+        hashes = lab.read(index)
+        hashes['summary.json'] = lab.sha(payload)
+        index.write_bytes(lab.data_bytes(hashes))
+        result = json.loads(self.cli('verify', self.study, '--explain', expected=2))
+        self.assertIn('summary.json', [entry['file'] for entry in result['failures']])

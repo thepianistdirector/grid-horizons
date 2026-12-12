@@ -116,7 +116,11 @@ def diagnose(study, failure):
 
     def load(file):
         try:
-            return lab.read(study / file)
+            value = lab.read(study / file)
+            # The decoder can turn an overflowing exponent into infinity. Keep the
+            # diagnostic serializable and attribute the error to its source file.
+            lab.canonical_bytes(value)
+            return value
         except READ_ERRORS as exc:
             add(file, 'readable JSON', str(exc), 'missing or damaged study file')
 

@@ -64,20 +64,16 @@ def verify_policy(s, p, record):
         if any(type(row['interval']) is not int or type(row['tap']) is not int for row in raw['rows']):
             raise ValueError('invalid interval or tap type')
         ev = evaluate(s, p, raw)
-        if ev['state'] == 'INVALID_RESULT' and canonical_bytes(raw) != canonical_bytes(ac.produce(s, p)):
-            raise ValueError('invalid result differs from replay')
-        if canonical_bytes(ev) != canonical_bytes(record['evaluation']):
-            raise ValueError('independent evaluation mismatch')
-    else:
-        if raw['state'] not in ('CANCELLED', 'FAILED_SOLVER'):
-            raise ValueError('unknown failure state')
-        # Replay the actual solver. A matching row count alone cannot prove that it failed here.
-        stop = len(raw['rows']) if raw['state'] == 'CANCELLED' else None
-        if canonical_bytes(raw) != canonical_bytes(ac.produce(s, p, stop)):
-            raise ValueError('failure or cancellation differs from replay')
+    elif raw['state'] in ('CANCELLED', 'FAILED_SOLVER'):
         ev = dict(state=raw['state'], error=raw['error'], metrics={}, violations=[], invalid=[], intervals=[])
-        if canonical_bytes(ev) != canonical_bytes(record['evaluation']):
-            raise ValueError('failure evaluation mismatch')
+    else:
+        raise ValueError('unknown failure state')
+    if canonical_bytes(ev) != canonical_bytes(record['evaluation']):
+        raise ValueError('independent evaluation mismatch')
+    # Equation residuals alone cannot establish convergence within the declared budget.
+    stop = len(raw['rows']) if raw['state'] == 'CANCELLED' else None
+    if canonical_bytes(raw) != canonical_bytes(ac.produce(s, p, stop)):
+        raise ValueError('policy result differs from replay')
     return ev
 
 
