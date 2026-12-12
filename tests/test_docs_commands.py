@@ -83,3 +83,9 @@ class FirstStudy(unittest.TestCase):
         self.assertNotRegex(text, r'/blob/[a-f0-9]{40}/docs/investment\.md')
         for label in ('2036', '20-year', '69/123', 'seasonal', 'research target'):
             self.assertIn(label, text)
+
+    def test_reviewers_must_be_independent_of_the_author(self):
+        guide = (ROOT / 'CONTRIBUTING.md').read_text()
+        for term in ('outside the author', 'different families', 'current head',
+                     'Opus 5.5', 'Gemini 4 Neon', 'green CI', '(.github/review-models.json)'):
+            self.assertIn(term, guide)

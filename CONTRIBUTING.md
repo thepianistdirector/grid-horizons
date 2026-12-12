@@ -5,7 +5,7 @@
 1. Follow the [first study](docs/tutorial/first-study.md). Locate the first overloaded interval and check the units. Try to make a failed solve enter the ranking in a test.
 2. Compare the [live quest list](https://tanduna.com/projects/grid-horizons/quests) with [open pull requests](https://github.com/thepianistdirector/grid-horizons/pulls). Older GitHub issues may describe replaced work. For Tanduna, read the current brief and prerequisites, claim an available quest and use its branch, path limits and proof commands. You can also contribute directly through GitHub.
 3. Branch from current main. Add one failing test, record the failure and implement the smallest change that passes. Keep documentation, code and evidence in English.
-4. Run the checks below. Open a focused draft PR with the command, observed results and any unresolved failures. Require green CI and independent Opus 5.5 and Gemini 4 Neon approval on the current head before merge. Verify the merged result against every criterion before recording completion.
+4. Run the checks below. Open a focused draft PR with the command, observed results and any unresolved failures. Before merge, require green CI and two independent approvals on the current head. Both reviewers must be outside the author's model family and from different families under the [active model list](.github/review-models.json). For an OpenAI author, require Opus 5.5 and Gemini 4 Neon. Verify the merged result against every criterion before recording completion.
 
 Read [the operating guide](AGENTS.md), [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md) and [experiments](EXPERIMENTS.md).
 
