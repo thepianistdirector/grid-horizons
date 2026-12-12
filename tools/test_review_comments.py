@@ -51,6 +51,8 @@ class Reviews(unittest.TestCase):
     def api(self, path):
         if path in self.override:
             return self.override[path]
+        if path.startswith('/commits/' + HEAD + '/statuses?'):
+            return self.override.get('/commits/' + HEAD + '/statuses', [])
         if path.startswith('/compare/'):
             return dict(merge_base_commit=dict(sha=BASE if path.startswith('/compare/' + TARGET) else PRIOR))
         if path.startswith('/contents/'):
@@ -203,15 +205,17 @@ class Reviews(unittest.TestCase):
         last['rounds'][2]['supplementary'] = 7
         self.check()
 
-    def workflow(self, signal='issue_comment'):
+    def workflow(self, signal='issue_comment', trusted=TARGET, **event_fields):
         event = dict(repository=self.repo, issue=dict(number=27, pull_request={'url':'test'}),
                      workflow_run=dict(event='pull_request', head_sha=HEAD))
-        env = dict(GITHUB_SHA=TARGET, GITHUB_REPOSITORY=rb.REPO, GITHUB_RUN_ATTEMPT='1',
+        event.update(event_fields)
+        env = dict(GITHUB_SHA=trusted, GITHUB_REPOSITORY=rb.REPO, GITHUB_RUN_ATTEMPT='1',
                    GITHUB_REF='refs/heads/main', GITHUB_RUN_ID='81', GITHUB_EVENT_NAME=signal)
 
         def post(sha, data):
             self.writes.append((sha, data))
-            self.override['/commits/' + HEAD + '/statuses'] = [dict(data, creator=dict(login='github-actions[bot]'))]
+            history = self.override.setdefault('/commits/' + HEAD + '/statuses', [])
+            history.insert(0, dict(data, creator=dict(login='github-actions[bot]')))
         return rc.consume(self.api, post, env, event, self.policy)
 
     def test_one_status_and_no_candidate_authority(self):
@@ -336,3 +340,106 @@ class Reviews(unittest.TestCase):
         for label in (' Built-by: GPT', 'built-by: gpt-6.2-astra', 'Built-by: gemini-4-neon-medium'):
             with self.subTest(label=label), self.assertRaises(ValueError):
                 rc.author(dict(user=dict(id=999),body=label), OWNER, self.policy['models'])
+
+    def advance_main(self):
+        tip = 'e' * 40
+        self.pr['base']['sha'] = tip
+        self.override['/branches/main'] = {'commit': {'sha': tip}}
+        self.override['/commits/main'] = {'sha': tip}
+        self.override[f'/compare/{tip}...{HEAD}'] = {'merge_base_commit': {'sha': BASE}}
+        self.override['/commits/' + MERGE] = {'parents': [{'sha': tip}, {'sha': HEAD}]}
+        return tip
+
+    def test_main_advance_invalidates_historical_success(self):
+        self.assertTrue(self.workflow())
+        new = self.advance_main()
+        self.workflow('push', ref='refs/heads/main', trusted=new)
+        self.assertEqual([item['state'] for _, item in self.writes], ['success', 'failure'])
+        self.assertEqual(self.writes[-1][0], HEAD)
+
+    def test_stack_target_advance_invalidates_historical_success(self):
+        self.pr['base']['ref'] = 'topic/parent'
+        self.override['/branches/topic%2Fparent'] = {'commit': {'sha': TARGET}}
+        self.assertTrue(self.workflow())
+        new = self.advance_main()
+        self.override['/commits/main'] = {'sha': TARGET}
+        self.override['/branches/topic%2Fparent'] = self.override.pop('/branches/main')
+        self.workflow('workflow_run', workflow_run=dict(event='push', head_branch='topic/parent', head_sha=new))
+        self.assertEqual([v['state'] for _, v in self.writes], ['success', 'failure'])
+
+    def test_target_triggers_stay_on_trusted_main(self):
+        workflow = (rb.ROOT / rb.WORKFLOW).read_text()
+        notify = (rb.ROOT / '.github/workflows/review-metadata.yml').read_text()
+        self.assertRegex(workflow, r'push:\s+branches: \[main\]')
+        self.assertIn("github.ref == 'refs/heads/main'", workflow)
+        self.assertIn("github.event.workflow_run.event == 'push'", workflow)
+        self.assertRegex(notify, r'push:\s+branches-ignore: \[main\]')
+        self.assertIn('permissions: {}', notify)
+        self.assertNotIn('checkout', notify)
+
+    def objection(self):
+        self.ordinary()
+        self.rows.append(dict(self.rows[0], verdict='CHANGES', findings=['withdrawn']))
+        return comment(3, self.rows[-1])
+
+    def test_deleted_objection_stays_withdrawn(self):
+        original = self.objection()
+        self.assertFalse(self.workflow())
+        self.rows.pop()
+        self.workflow(action='deleted', comment=original)
+        self.assertFalse(self.workflow('workflow_run'), 'deleted objection restored approval')
+
+    def test_edit_removing_marker_stays_withdrawn(self):
+        original = self.objection()
+        self.rows.pop()
+        edited = dict(original, body='removed', updated_at='later')
+        self.override['/issues/27/comments?per_page=100&page=1'] = self.comments() + [edited]
+        self.workflow(action='edited', comment=edited, changes={'body': {'from': original['body']}})
+        self.assertFalse(self.workflow(), 'marker removal restored approval')
+
+    def test_disappearing_objection_without_notification(self):
+        self.objection()
+        self.assertFalse(self.workflow())
+        self.rows.pop()
+        self.assertFalse(self.workflow(), 'observed objection was forgotten')
+
+    def test_withdrawn_supplement_cannot_restore_historical_success(self):
+        self.rows.append(self.row(ASTRA, 'FINDINGS'))
+        self.assertFalse(self.workflow())
+        self.rows.pop()
+        self.assertFalse(self.workflow(), 'lost historical objection restored approval')
+
+    def test_unrelated_deletion_does_not_revoke(self):
+        self.ordinary()
+        other = dict(comment(8, self.rows[0]), user=dict(id=99, login='other'))
+        self.assertTrue(self.workflow(action='deleted', comment=other))
+        self.assertTrue(self.workflow(action='deleted', comment=dict(other, user=OWNER, body='thanks')))
+
+    def prepare_missing(self):
+        self.rows.clear()
+        self.assertFalse(self.workflow())
+        self.override['/actions/runs/81'] = dict(id=81, workflow_id=8, path=rb.WORKFLOW,
+            head_sha=TARGET, event='issue_comment', status='completed', conclusion='failure', run_attempt=1)
+        return ['27', ASTRA+'@high', OPUS+'@high', NEON+'@high']
+
+    def test_preflight_refuses_new_approvals(self):
+        args = self.prepare_missing()
+        self.ordinary()
+        self.check(True)
+        with self.assertRaises(ValueError):
+            rc.preflight(self.api, OWNER['id'], args)
+
+    def test_preflight_refuses_new_grouped_pair(self):
+        rows = list(self.rows)
+        args = self.prepare_missing()
+        self.rows.extend(rows)
+        self.check(True)
+        with self.assertRaises(ValueError):
+            rc.preflight(self.api, OWNER['id'], args)
+
+    def test_preflight_refuses_changed_partial_evidence(self):
+        args = self.prepare_missing()
+        self.ordinary()
+        self.rows.pop()
+        with self.assertRaises(ValueError):
+            rc.preflight(self.api, OWNER['id'], args)
