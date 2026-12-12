@@ -1,7 +1,7 @@
 """Screen single-project calendars on two fictional representative days per year."""
 from __future__ import annotations
 
-from . import ac, ac_check, forecast
+from . import ac, ac_check, forecast, lab
 from .contracts import digest, exact, finite, object_fields
 
 SCHEMA = 'grid-horizons.investment/v1'
@@ -11,11 +11,13 @@ PROJECTS = ('reinforce', 'efficiency', 'solar')
 def prepare(pair):
     """Bind both demand vintages to editable fictional capital assumptions."""
     demand = forecast.reconcile(pair)
-    return dict(schema=SCHEMA, forecasts=pair, assumptions=dict(
+    study = dict(schema=SCHEMA, forecasts=pair, assumptions=dict(
         planned_year=demand['years'][9], lead_years=2, annual_budget_usd=180000,
         reinforce_usd=120000, efficiency_usd=155000, solar_usd=85000, discount_rate=.05,
         existing_limit_pu=1., expanded_limit_pu=1.65, efficiency_fraction=.30,
         winter_factor=1.10, summer_factor=1., solar_kw=20., max_iterations=100))
+    validate(study)
+    return study
 
 
 def validate(study):
@@ -39,6 +41,11 @@ def validate(study):
             raise ValueError(f'{key} must be an integer in {allowed[0]}..{allowed[-1]}')
     if a['expanded_limit_pu'] <= a['existing_limit_pu']:
         raise ValueError('expanded_limit_pu must exceed existing_limit_pu')
+    for site, series in demand['sites'].items():
+        for year, day in zip(demand['years'], series):
+            for season in ('winter', 'summer'):
+                peak = max(day) * a[season + '_factor']
+                finite(peak, f'{site} {year} {season} scaled demand in kW', 0, 10000)
     return demand
 
 
@@ -72,7 +79,7 @@ def _scenario(demand, a, index, season, option):
 def _check(s, year, season, option):
     policy = s['policies'][0]
     raw = ac.produce(s, policy)
-    case = dict(year=year, season=season, option=option, scenario_sha256=digest(s),
+    case = dict(year=year, season=season, option=option, scenario_sha256=lab.sha(lab.data_bytes(s)),
                 state=raw['state'], metrics={}, violations=[], invalid=[])
     if raw['state'] != 'SOLVED':
         return dict(case, error=raw['error'], interval=raw['failed_interval'])
@@ -117,6 +124,7 @@ def _calendar(a, years, cases, option, online):
 
 def select(options, planned_year):
     """Rank eligible calendars and withhold a decision if a contender is unresolved."""
+    options = tuple(options)
     ranking = sorted((x for x in options if x['state'] == 'FEASIBLE'),
                      key=lambda x: (x['present_cost_usd'], -(x['online_year'] or 0), x['option']))
     # No preference if an unresolved, possibly feasible calendar could beat it.
@@ -149,8 +157,8 @@ def solve(study):
                             for option in PROJECTS for year in years]
     ranking, preferred, decision = select(options, a['planned_year'])
     violation, failure = baseline['first_violation'], baseline['first_failure']
-    first = violation['year'] if violation and (not failure or failure['year'] > violation['year']) else None
-    return dict(schema='grid-horizons.calendar/v1', input_sha256=digest(study),
+    first = violation['year'] if violation and (not failure or failure['year'] >= violation['year']) else None
+    return dict(schema='grid-horizons.calendar/v1', input_sha256=digest(study), identity=lab.identity(),
                 scope='Fictional peak-day capital screen only', decision=decision,
                 planned_year=a['planned_year'], first_need_year=first, preferred=preferred,
                 ranking=ranking, options=options, cases=list(cases.values()))
