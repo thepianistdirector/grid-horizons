@@ -30,3 +30,7 @@ The quarter (8 December 2026 to 1 March 2027) is planned as 52 quests in six two
 | [#8](https://github.com/thepianistdirector/grid-horizons/pull/8) | 12-month vision, quarterly milestones, AGENTS.md and launch docs | `132ae56` |
 | [#9](https://github.com/thepianistdirector/grid-horizons/pull/9) | 10 scoped Tanduna contributor quests, validator and CI check | `a401f78` |
 | [#20](https://github.com/thepianistdirector/grid-horizons/pull/20) | Linux and macOS CPython 3.12+ support with a cross-platform CI matrix | `28a5f25` |
+
+## 12 December 2026 · Draft investment exercise
+
+The planning branches based on `72232f6` connect [two fictional forecasts](docs/forecast.md) to a [20-year capital comparison](docs/investment.md). The five-bus example exposes a winter limit, a one-year delay that fails and separate budget and solver failures. A reviewer can replay the AC input, inspect a proposed correction, use [read-only tools](docs/planning-agents.md) or compare a selective export offline. These are draft results on representative days. National planning, independent reference agreement and any Tanduna completion remain open.
