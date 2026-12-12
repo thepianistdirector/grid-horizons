@@ -16,10 +16,12 @@ python3 grid-horizons.py plan accept study.json proposal.json --review REVIEW_DI
 python3 grid-horizons.py plan solve revised.json --output revised-calendar.json
 ```
 
-The original file remains usable. Return to it for recovery. Manual edits change the base digest and invalidate old proposals. Review a fresh comparison against your edited version. A digest binds content, not authorship or permission. Keep write access outside the agent session.
+The original file remains usable. Return to it for recovery. Changes to validated values invalidate old proposals. Whitespace and object key order do not change the digest. Review a fresh comparison against your edited version. A digest binds content, not authorship or permission. Keep write access outside the agent session.
 
 ## Proposal contract
 
-Send exactly `schema` (grid-horizons.proposal/v1), `base_sha256` (canonical study hash), `field` and `value`. Choose a contested site using `choices.data-center` or another existing overlap. Only `utility` and `consumer` are valid values. Economic alternatives may change one of `planned_year`, `lead_years`, `annual_budget_usd`, `reinforce_usd`, `efficiency_usd`, `solar_usd` or `discount_rate`. Raw forecasts, units, solver settings, physical limits and automation flags are outside scope.
+Send exactly `schema` (grid-horizons.proposal/v1), `base_sha256` (review digest of the validated study), `field` and `value`. Choose a contested site using `choices.data-center` or another existing overlap. Only `utility` and `consumer` are valid values. Economic alternatives may change one of `planned_year`, `lead_years`, `annual_budget_usd`, `reinforce_usd`, `efficiency_usd`, `solar_usd` or `discount_rate`. Raw forecasts, units, solver settings, physical limits and automation flags are outside scope.
+
+Review hashes encode whole-valued continuous numbers identically across clients. For example, a JSON round trip from 1.0 to 1 preserves a scale factor. Integer-only years, lead times and iteration budgets are checked before hashing. A Boolean cannot replace a number. Use the digest from `suggest` for a proposal. Calendar replay still checks the original study representation.
 
 Try a wrong suggestion by replacing the field with `consumer.unit` and its value with `kWh`. Preview rejects this before solving. Even a syntactically valid budget can make every calendar infeasible. Review the consequences before keeping any change.

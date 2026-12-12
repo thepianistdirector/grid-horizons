@@ -9,6 +9,20 @@ EDITABLE = ('planned_year', 'lead_years', 'annual_budget_usd', 'reinforce_usd',
             'efficiency_usd', 'solar_usd', 'discount_rate')
 
 
+def review_digest(value):
+    """Hash validated review data consistently across JSON transports."""
+    def normalized(item):
+        if isinstance(item, dict):
+            return {key: normalized(val) for key, val in item.items()}
+        if isinstance(item, list):
+            return [normalized(val) for val in item]
+        # Domain validation already enforces integer fields and rejects booleans.
+        if type(item) is float and item.is_integer():
+            return int(item)
+        return item
+    return digest(normalized(value))
+
+
 def suggest(study, site):
     """Propose a sensitivity test using the other source, without endorsing it."""
     demand = portfolio.validate(study)
@@ -16,14 +30,14 @@ def suggest(study, site):
         raise ValueError('choose a contested site')
     current = study['forecasts']['choices'][site]
     alternative = next(name for name in forecast.SOURCES if name != current)
-    return dict(schema=SCHEMA, base_sha256=digest(study), field='choices.' + site, value=alternative)
+    return dict(schema=SCHEMA, base_sha256=review_digest(study), field='choices.' + site, value=alternative)
 
 
 def _change(study, proposal):
     portfolio.validate(study)
     object_fields(proposal, {'schema', 'base_sha256', 'field', 'value'}, 'proposal')
     exact(proposal['schema'], SCHEMA, 'proposal.schema')
-    if proposal['base_sha256'] != digest(study):
+    if proposal['base_sha256'] != review_digest(study):
         raise ValueError('stale proposal. Keep manual changes and request a fresh comparison.')
     changed = deepcopy(study)
     field = proposal['field']
@@ -53,9 +67,9 @@ def summary(result):
 def preview(study, proposal):
     """Recompute both calendars and bind the exact visible diff to its input."""
     changed, change = _change(study, proposal)
-    report = dict(base_sha256=digest(study), output_sha256=digest(changed), change=change,
+    report = dict(base_sha256=review_digest(study), output_sha256=review_digest(changed), change=change,
                   before=summary(portfolio.solve(study)), after=summary(portfolio.solve(changed)))
-    return dict(report, review_sha256=digest(report))
+    return dict(report, review_sha256=review_digest(report))
 
 
 def accept(study, proposal, review_sha256):

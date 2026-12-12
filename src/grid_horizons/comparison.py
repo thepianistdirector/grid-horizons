@@ -46,8 +46,6 @@ def compare(study, site):
         year = choice['online_year']
         if year is not None and year < demand['years'][-1]:
             wait = alternatives[choice['option'], year + 1].copy()
-            wait['feasible_saving_usd'] = (
-                choice['present_cost_usd'] - wait['present_cost_usd'] if wait['state'] == 'FEASIBLE' else None)
     return dict(schema='grid-horizons.comparison/v1', input_sha256=digest(study),
                 state='FEASIBLE' if choice else decision, site=site, decision=decision,
                 selected=study['forecasts']['choices'][site], forecasts=results,

@@ -1,5 +1,6 @@
 """Reconcile synthetic site forecasts on a common 20-year calendar."""
 from datetime import date
+from decimal import Decimal, localcontext
 
 from .contracts import digest, exact, finite, object_fields, sequence
 
@@ -54,15 +55,18 @@ def _series(source, name, decision, years):
         start = item['start']
         if type(start) is not int or start not in years:
             raise ValueError(f'{path}.start must be a year in the study')
-        peak = finite(item['peak'], path + '.peak', 0, 10000 / factor) * factor
-        step = finite(item['annual_increment'], path + '.annual_increment', -10000, 10000) * factor
+        peak = Decimal(str(finite(item['peak'], path + '.peak', 0, 10000 / factor)))
+        step = Decimal(str(finite(item['annual_increment'], path + '.annual_increment', -10000, 10000)))
         shape = [finite(x, path + '.shape', 0, 1)
                  for x in sequence(item['shape'], path + '.shape', 4, 4)]
         if max(shape) != 1:
             raise ValueError(f'{path}.shape must include the peak factor 1')
         rows = []
         for year in years:
-            demand = 0 if year < start else peak + (year - start) * step
+            # Progress in the declared decimal unit before converting to binary kW.
+            with localcontext() as ctx:
+                ctx.prec = 34
+                demand = 0. if year < start else float((peak + (year - start) * step) * factor)
             finite(demand, f'{path} peak kW in {year}', 0, 10000)
             rows.append([demand * fraction for fraction in shape])
         values[site] = rows

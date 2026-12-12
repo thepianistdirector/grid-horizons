@@ -21,7 +21,6 @@ class TraceTests(unittest.TestCase):
         study = sample()
         report = planning_trace.explain(study, 2034, 'winter', 'none')
         case = planning_trace.case(study, 2034, 'winter', 'none')
-        self.assertEqual(digest(case), report['scenario_sha256'])
         self.assertEqual(case['solver'], report['solver'])
         self.assertEqual(report['input_sha256'], digest(study))
         self.assertEqual(report['first_violation']['interval'], 1)
@@ -32,6 +31,9 @@ class TraceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'day'
             lab.run(case, path)
+            manifest = lab.read(path / 'manifest.json')
+            self.assertEqual(manifest['scenario_sha256'], report['scenario_sha256'])
+            self.assertEqual(manifest['identity'], portfolio.solve(study)['identity'])
             policy = lab.verify(path)['policies'][0]
             self.assertEqual(policy['state'], report['state'])
             self.assertEqual(policy['metrics'], report['metrics'])
@@ -75,3 +77,12 @@ class TraceTests(unittest.TestCase):
                                      cwd=tmp, capture_output=True, text=True)
             self.assertEqual(process.returncode, 2)
             self.assertIn('decision', json.loads(process.stdout)['error'])
+
+    def test_build_mismatch_is_distinct_from_altered_results(self):
+        from unittest.mock import patch
+        study = sample()
+        result = portfolio.solve(study)
+        result['identity'] = dict(lab.identity(), python='different')
+        with patch.object(portfolio, 'solve', side_effect=AssertionError('replayed on wrong runtime')):
+            with self.assertRaisesRegex(ValueError, 'different build'):
+                planning_trace.verify(study, result)
