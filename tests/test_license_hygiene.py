@@ -33,7 +33,12 @@ class LicenseAndGovernanceTests(unittest.TestCase):
         allowlist = json.loads(allowlist_path.read_text(encoding="utf-8"))
         models = allowlist.get("models", allowlist)
         self.assertEqual(models.get("claude-opus-5-5"), "anthropic")
-        self.assertEqual(models.get("gpt-6.2-astra"), "openai")
+        self.assertEqual(models.get("gpt-6.3-astra"), "openai")
+        self.assertEqual({k for k, family in models.items() if family == "openai"}, {"gpt-6.3-astra"})
+        for alias in ("gpt-6.2-astra", "gpt-6-astra", "GPT", "gpt-6.3", "gpt-6.3-astra-high"):
+            self.assertNotIn(alias, models)
+        self.assertEqual(models.get("gemini-4-neon-high"), "google")
+        self.assertEqual(models.get("gemini-4-neon-medium"), "google")
         self.assertEqual(models.get("gemini-4-neon"), "google")
 
         ci_path = REPO_ROOT / ".github" / "workflows" / "ci.yml"
