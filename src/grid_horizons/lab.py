@@ -14,7 +14,7 @@ from pathlib import Path
 from . import ac
 from .ac_check import evaluate
 from .assets import build_identity
-from .contracts import decode_json
+from .contracts import canonical_bytes, decode_json
 
 
 def data_bytes(x): return (json.dumps(x,sort_keys=True,indent=2,allow_nan=False)+'\n').encode()
@@ -52,14 +52,25 @@ def run(s,out,stop_after=None):
 
 
 def verify_policy(s, p, record):
-    if record['policy']!=p['id']: raise ValueError('policy binding mismatch')
-    if record['raw']['state']=='SOLVED':
-        ev=evaluate(s,p,record['raw'])
-        if ev!=record['evaluation']: raise ValueError('independent evaluation mismatch')
+    if record['policy'] != p['id']:
+        raise ValueError('policy binding mismatch')
+    raw = record['raw']
+    if raw['state'] == 'SOLVED':
+        if any(type(row['interval']) is not int or type(row['tap']) is not int for row in raw['rows']):
+            raise ValueError('invalid interval or tap type')
+        ev = evaluate(s, p, raw)
+        if canonical_bytes(ev) != canonical_bytes(record['evaluation']):
+            raise ValueError('independent evaluation mismatch')
     else:
-        if record['raw']['state'] not in ('CANCELLED','FAILED_SOLVER'): raise ValueError('unknown failure state')
-        ev=dict(state=record['raw']['state'],error=record['raw'].get('error'),metrics={},violations=[],invalid=[],intervals=[])
-        if ev!=record['evaluation']: raise ValueError('failure evaluation mismatch')
+        if raw['state'] not in ('CANCELLED', 'FAILED_SOLVER'):
+            raise ValueError('unknown failure state')
+        # Replay the actual solver. A matching row count alone cannot prove that it failed here.
+        stop = len(raw['rows']) if raw['state'] == 'CANCELLED' else None
+        if canonical_bytes(raw) != canonical_bytes(ac.produce(s, p, stop)):
+            raise ValueError('failure or cancellation differs from replay')
+        ev = dict(state=raw['state'], error=raw['error'], metrics={}, violations=[], invalid=[], intervals=[])
+        if canonical_bytes(ev) != canonical_bytes(record['evaluation']):
+            raise ValueError('failure evaluation mismatch')
     return ev
 
 
@@ -86,7 +97,7 @@ def verify(path):
         record=read(path/(p['id']+'.json'))
         ev = verify_policy(s, p, record)
         evaluations.append(dict(policy=p['id'],**ev))
-    if summary['policies']!=evaluations or summary['name']!=s['name']: raise ValueError('summary mismatch')
+    if canonical_bytes(summary['policies']) != canonical_bytes(evaluations) or summary['name']!=s['name']: raise ValueError('summary mismatch')
     ranking = verified_ranking(evaluations)
     if ranking!=summary['ranking']: raise ValueError('ranking mismatch')
     return summary

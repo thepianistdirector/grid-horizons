@@ -180,7 +180,7 @@ def diagnose(study, failure):
             if summary.get('name') != scenario['name']:
                 add('summary.json', scenario['name'], summary.get('name'), 'different scenario name')
             if len(evaluations) == len(scenario['policies']):
-                if evaluations != summary.get('policies'):
+                if lab.canonical_bytes(evaluations) != lab.canonical_bytes(summary.get('policies')):
                     add('summary.json', 'verified evaluations', 'policy mismatch', 'stale summary')
                 ranking = lab.verified_ranking(evaluations)
                 if ranking != summary.get('ranking'):

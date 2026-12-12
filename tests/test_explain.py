@@ -109,3 +109,29 @@ class ExplainTests(unittest.TestCase):
         (self.study / 'checksums.json').write_text('[]')
         errors = json.loads(self.cli('verify', self.study, '--explain', expected=2))['failures']
         self.assertEqual(errors[0]['file'], 'checksums.json')
+
+    def test_failed_interval_and_retained_rows_must_replay(self):
+        self.scenario['solver']['max_iterations'] = 1
+        for field in ('load_kw', 'reactive_kvar'):
+            self.scenario[field][0] = [0.] * 13
+        lab.run(self.scenario, self.study)
+        name = 'baseline.json'
+        record = lab.read(self.study / name)
+        self.assertEqual(record['raw']['failed_interval'], 1)
+        lab.verify(self.study)
+        raw = record['raw']
+        for change in (dict(failed_interval=95), dict(failed_interval=True),
+                       dict(failed_interval=0, rows=[]), dict(rows=[]), dict(error='other')):
+            with self.subTest(change=change):
+                self.rewrite(name, dict(record, raw=dict(raw, **change)))
+                self.cli('explain', self.study, '--json', expected=2)
+                result = json.loads(self.cli('verify', self.study, '--explain', expected=2))
+                self.assertIn(name, [item['file'] for item in result['failures']])
+
+    def test_rehashed_boolean_substitution_is_reported(self):
+        lab.run(self.scenario, self.study)
+        summary = lab.read(self.study / 'summary.json')
+        summary['policies'][0]['intervals'][0]['voltage_pu'][0] = True
+        self.rewrite('summary.json', summary)
+        result = json.loads(self.cli('verify', self.study, '--explain', expected=2))
+        self.assertEqual(result['failures'][0]['file'], 'summary.json')
