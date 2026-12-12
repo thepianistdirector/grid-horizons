@@ -53,8 +53,10 @@ def generate_intervals(scenario: dict, policy_id: str) -> Iterator[dict]:
     for index, interval in enumerate(s["intervals"]):
         duration = interval["end_s"] - interval["start_s"]
         dispatch = float(policy["schedule"]["values"][index])
-        charge = max(dispatch, 0.0)
-        discharge = max(-dispatch, 0.0)
+        # Zero first: max() keeps its first argument on a tie, so an idle
+        # interval reports +0.0 rather than the -0.0 that -dispatch produces.
+        charge = max(0.0, dispatch)
+        discharge = max(0.0, -dispatch)
         end_energy = energy + (eta_c * charge - discharge / eta_d) * duration
         conversion_loss = ((1 - eta_c) * charge + (1 / eta_d - 1) * discharge) * duration
         nodal = {}
@@ -105,8 +107,8 @@ def generate_intervals(scenario: dict, policy_id: str) -> Iterator[dict]:
                                       "energy_start": energy, "energy_end": end_energy,
                                       "conversion_loss": conversion_loss},
                                      STORAGE_FIELDS, storage_node, interval)
-        raw["grid"] = _quantities({"import_power": max(accumulated_p[root], 0.0),
-                                   "export_power": max(-accumulated_p[root], 0.0),
+        raw["grid"] = _quantities({"import_power": max(0.0, accumulated_p[root]),
+                                   "export_power": max(0.0, -accumulated_p[root]),
                                    "reactive_power": accumulated_q[root]},
                                   GRID_FIELDS, root, interval)
         yield raw

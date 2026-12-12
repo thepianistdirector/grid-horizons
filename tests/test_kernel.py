@@ -79,6 +79,18 @@ class NumericalControls(unittest.TestCase):
         self.assertEqual(candidate["grid"]["import_power"]["value"], 0)
         self.assertEqual(candidate["grid"]["reactive_power"]["value"], 7600)
 
+    def test_idle_storage_and_zero_exchange_are_positive_zero(self):
+        s = example_scenario()
+        idle = copy.deepcopy(s)
+        for policy in idle["policies"]:
+            policy["schedule"]["values"] = [-0.0] * 4
+        for scenario, policy in ((s, "baseline"), (s, "candidate"), (idle, "candidate")):
+            for row in generate(scenario, policy)["intervals"]:
+                for group, field in (("storage", "charge"), ("storage", "discharge"),
+                                     ("grid", "import_power"), ("grid", "export_power")):
+                    with self.subTest(policy=policy, interval=row["id"], field=field):
+                        self.assertEqual(math.copysign(1, row[group][field]["value"]), 1)
+
     def test_nonuniform_intervals_integrate_actual_duration(self):
         s = example_scenario()
         starts = [0, 1800, 3600, 9000]

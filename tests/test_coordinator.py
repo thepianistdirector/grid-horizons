@@ -60,6 +60,12 @@ class DurableStudies(unittest.TestCase):
         self.assertEqual(before, self.hashes(failed))
         self.assertTrue(all(p["state"] == "COMPLETED_VALID" for p in resumed["policies"].values()))
 
+    def test_default_report_and_csv_show_no_negative_zero(self):
+        run_study(example_scenario(), self.study)
+        self.assertNotIn(">-0<", (self.study / "report.html").read_text())
+        self.assertNotIn(" / -0<", (self.study / "report.html").read_text())
+        self.assertNotIn(",-0.0,", (self.study / "intervals.csv").read_text())
+
     def test_resource_exhaustion_is_not_a_solver_or_evaluator_score(self):
         summary = run_study(example_scenario(), self.study, time_limit=1e-12)
         self.assertEqual(summary["policies"]["baseline"]["state"], "RESOURCE_EXHAUSTED")
