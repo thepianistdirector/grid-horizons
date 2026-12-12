@@ -4,7 +4,7 @@ import math
 import tempfile
 import unittest
 from pathlib import Path
-from grid_horizons import ac
+from grid_horizons import ac, lab
 from grid_horizons.ac_check import evaluate
 from grid_horizons.lab import run, verify, export, import_study
 
@@ -67,8 +67,6 @@ class TrajectoryExport(unittest.TestCase):
     def invoke(self, expected=0):
         from contextlib import redirect_stdout
         from io import StringIO
-        from grid_horizons import lab
-
         with redirect_stdout(StringIO()) as output:
             result = lab.main(['export-csv', str(self.study), '--output', str(self.destination)])
         self.assertEqual(result, expected)
@@ -81,11 +79,15 @@ class TrajectoryExport(unittest.TestCase):
 
     def test_export_verified_values_and_preserve_input(self):
         run(self.scenario, self.study)
-        original = {p.name: p.read_bytes() for p in self.study.iterdir()}
+        original = {p.name: p.read_bytes() for p in self.study.iterdir() if p.is_file()}
         summary = json.loads(original['summary.json'])
+        self.destination = self.study / 'scratch' / '..' / '..' / 'csv'
         response = self.invoke()
+        self.destination = self.study.parent / 'csv'
+        self.assertEqual(Path(response['path']), self.destination.resolve())
         self.assertEqual(response['scenario_sha256'], json.loads(original['manifest.json'])['scenario_sha256'])
-        self.assertEqual(original, {p.name: p.read_bytes() for p in self.study.iterdir()})
+        self.assertEqual(original, {p.name: p.read_bytes() for p in self.study.iterdir() if p.is_file()})
+        self.assertEqual(set(self.study.rglob('*')), {self.study / name for name in original})
         self.assertEqual(len(list(self.destination.iterdir())), 8)
         for policy in summary['policies']:
             name = policy['policy']
@@ -129,25 +131,25 @@ class TrajectoryExport(unittest.TestCase):
         self.assertEqual(len(self.rows('baseline-voltage.csv')), 1)
         self.assertEqual(len(self.rows('baseline-loading.csv')), 1)
 
+    def rewrite(self, name, payload):
+        (self.study / name).write_bytes(payload)
+        index = self.study / 'checksums.json'
+        hashes = lab.read(index)
+        hashes[name] = lab.sha(payload)
+        index.write_bytes(lab.data_bytes(hashes))
+
     def test_boolean_evidence_never_reaches_csv(self):
-        from grid_horizons import lab
         run(self.scenario, self.study)
         for name in ('summary.json', 'baseline.json'):
-            target = self.study / name
-            original = target.read_bytes()
-            data = lab.read(target)
-            row = data['policies'][0] if name == 'summary.json' else data['evaluation']
-            row['intervals'][0]['voltage_pu'][0] = True
-            for payload in (lab.data_bytes(data), original):
-                target.write_bytes(payload)
-                index = self.study / 'checksums.json'
-                hashes = lab.read(index)
-                hashes[name] = lab.sha(payload)
-                index.write_bytes(lab.data_bytes(hashes))
-                if payload != original:
-                    with self.subTest(name=name):
-                        self.invoke(2)
-                        self.assertFalse(self.destination.exists())
+            with self.subTest(name=name):
+                original = (self.study / name).read_bytes()
+                data = json.loads(original)
+                row = data['policies'][0] if name == 'summary.json' else data['evaluation']
+                row['intervals'][0]['voltage_pu'][0] = True
+                self.rewrite(name, lab.data_bytes(data))
+                self.invoke(2)
+                self.assertFalse(self.destination.exists())
+                self.rewrite(name, original)
 
     def test_case_collisions_refused_before_any_csv(self):
         self.scenario['policies'][1]['id'] = 'BASELINE'
@@ -173,15 +175,15 @@ class TrajectoryExport(unittest.TestCase):
             self.assertEqual(len(self.rows(f'storage-{table}.csv')), 1)
 
     def test_reject_rehashed_conflicting_prefix_before_export(self):
-        from grid_horizons import lab
-        run(self.scenario, self.study, stop_after=5)
-        path = self.study / 'baseline.json'
-        record = lab.read(path)
-        record['raw']['rows'].pop()
-        path.write_bytes(lab.data_bytes(record))
-        index = self.study / 'checksums.json'
-        hashes = lab.read(index)
-        hashes[path.name] = lab.sha(path.read_bytes())
-        index.write_bytes(lab.data_bytes(hashes))
+        self.reject_edited_record(5, lambda rows: rows.pop())
+
+    def test_reject_impossible_convergence_before_export(self):
+        self.reject_edited_record(None, lambda rows: rows[0].update(update_pu=0.))
+
+    def reject_edited_record(self, stop, edit):
+        run(self.scenario, self.study, stop_after=stop)
+        record = lab.read(self.study / 'baseline.json')
+        edit(record['raw']['rows'])
+        self.rewrite('baseline.json', lab.data_bytes(record))
         self.invoke(2)
         self.assertFalse(self.destination.exists())
