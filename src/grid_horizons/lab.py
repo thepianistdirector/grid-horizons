@@ -74,6 +74,13 @@ def verify_policy(s, p, record):
     return ev
 
 
+def verified_ranking(evaluations):
+    eligible = [p for p in evaluations if p['state'] == 'COMPLETED_VALID']
+    if not any(p['policy'] == 'baseline' for p in eligible):
+        return []
+    return [p['policy'] for p in sorted(eligible, key=lambda p: p['metrics']['total_loss_kwh'])]
+
+
 def verify(path):
     hashes=read(path/'checksums.json')
     if not isinstance(hashes,dict) or not hashes: raise ValueError('invalid checksums')
@@ -91,8 +98,7 @@ def verify(path):
         ev = verify_policy(s, p, record)
         evaluations.append(dict(policy=p['id'],**ev))
     if canonical_bytes(summary['policies']) != canonical_bytes(evaluations) or summary['name']!=s['name']: raise ValueError('summary mismatch')
-    base=next(x for x in evaluations if x['policy']=='baseline')
-    ranking=[x['policy'] for x in sorted([x for x in evaluations if x['state']=='COMPLETED_VALID'],key=lambda x:x['metrics']['total_loss_kwh'])] if base['state']=='COMPLETED_VALID' else []
+    ranking = verified_ranking(evaluations)
     if ranking!=summary['ranking']: raise ValueError('ranking mismatch')
     return summary
 
