@@ -42,3 +42,33 @@ class DemoPlanTests(unittest.TestCase):
         for wave in brief.split('\n## Wave ')[1:]:
             for term in ('First test', 'Proof', 'Exclude', 'GH-Q', 'python3'):
                 self.assertIn(term, wave)
+
+    def test_board_observation(self):
+        snapshot = json.loads((ROOT / 'tanduna/board-observation.json').read_text())
+        publication = json.loads((ROOT / 'plan/publication.json').read_text())
+        self.assertEqual(publication['publication']['verifiedPublicProjectId'], snapshot['projectId'])
+        groups = snapshot['publishedWaves']
+        self.assertEqual(len(groups), 13)
+        tasks = [key for tasks in groups.values() for key in tasks]
+        self.assertEqual(len(tasks), 50)
+        cards = (ROOT / 'docs/quests.md').read_text()
+        self.assertCountEqual(tasks, re.findall(r'^## (GH-Q\d+)$', cards, re.M))
+
+    def test_source_bundle_includes_demo_inputs(self):
+        from tempfile import TemporaryDirectory
+        import shutil
+        import subprocess
+        import sys
+        from zipfile import ZipFile
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('src', 'tools', 'plan', 'tanduna', 'docs/models', 'scenarios'):
+                shutil.copytree(ROOT / name, root / name)
+            for name in ('LICENSE', 'grid-horizons.py', '.gitignore'):
+                shutil.copyfile(ROOT / name, root / name)
+            subprocess.run([sys.executable, root / 'tools/build_release.py'], check=True, capture_output=True)
+            with ZipFile(next(root.glob('releases/*/*-source.zip'))) as archive:
+                for name in ('quarter-plan', 'roadmap', 'board-observation'):
+                    path = f'tanduna/{name}.json'
+                    self.assertIn(path, archive.namelist())
+                    self.assertEqual(archive.read(path), (ROOT / path).read_bytes())

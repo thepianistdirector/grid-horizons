@@ -28,6 +28,9 @@ source={}
 for base in ['src','tests','tools','scenarios','docs','plan']:
  for p in (ROOT/base).rglob('*'):
   if p.is_file() and '__pycache__' not in p.parts and p.suffix not in ('.png','.pdf'): source[str(p.relative_to(ROOT))]=p.read_bytes()
+for name in ['quarter-plan','roadmap','quests','board-observation']:
+ path='tanduna/'+name+'.json'
+ source[path]=(ROOT/path).read_bytes()
 for p in ROOT.glob('*.md'):source[p.name]=p.read_bytes()
 for name in ['LICENSE','grid-horizons.py','.gitignore']:source[name]=(ROOT/name).read_bytes()
 bundle(out/'grid-horizons-source.zip',source)

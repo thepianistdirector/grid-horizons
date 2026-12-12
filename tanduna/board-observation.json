@@ -1,0 +1,83 @@
+{
+  "observedOn": "2026-12-12",
+  "source": "Tanduna projects.get and quests.list (grid-horizons, open view). Public identifiers and wave membership only. This dated observation does not change the proposal or establish completion.",
+  "projectId": "prj_ee4a542b84c099dcbcca4529154e1a68",
+  "publishedWaves": {
+    "M2 · Cross-platform and reproduction": [
+      "GH-Q04"
+    ],
+    "M3 · Public feeders and reference truth": [
+      "GH-Q05",
+      "GH-Q06"
+    ],
+    "M4 · Physics": [
+      "GH-Q07"
+    ],
+    "M5 · Stress-testing": [
+      "GH-Q08",
+      "GH-Q09"
+    ],
+    "M6 · Search and workbench": [
+      "GH-Q10"
+    ],
+    "Wave 1 · Dec 8–21: A newcomer runs a first study in ten minutes": [
+      "GH-Q14"
+    ],
+    "Wave 2 · Dec 22–Jan 4: Every published result re-checks with one command": [
+      "GH-Q20"
+    ],
+    "Wave 4 · Jan 19–Feb 1: The IEEE 33-bus feeder runs with real grid devices": [
+      "GH-Q81",
+      "GH-Q84",
+      "GH-Q82",
+      "GH-Q83",
+      "GH-Q86",
+      "GH-Q85"
+    ],
+    "Wave 6 · Feb 16–Mar 1: Policies stress-tested, and a verifiable release": [
+      "GH-Q101",
+      "GH-Q100",
+      "GH-Q98",
+      "GH-Q102",
+      "GH-Q97",
+      "GH-Q103",
+      "GH-Q95",
+      "GH-Q96",
+      "GH-Q99"
+    ],
+    "Wave 1 · Dec 9–21: A newcomer runs, understands and scripts a first study": [
+      "GH-Q66",
+      "GH-Q67",
+      "GH-Q63",
+      "GH-Q64",
+      "GH-Q65"
+    ],
+    "Wave 3 · Jan 5–18: Public feeders admitted honestly; bigger, longer runs": [
+      "GH-Q76",
+      "GH-Q74",
+      "GH-Q78",
+      "GH-Q93",
+      "GH-Q80",
+      "GH-Q77",
+      "GH-Q75",
+      "GH-Q70",
+      "GH-Q79"
+    ],
+    "Wave 5 · Feb 2–15: Engines agree; three-phase and 69-bus feeders run": [
+      "GH-Q91",
+      "GH-Q88",
+      "GH-Q87",
+      "GH-Q89",
+      "GH-Q94",
+      "GH-Q92",
+      "GH-Q90"
+    ],
+    "Wave 2 · Dec 22–Jan 4: One-command re-checks and realistic demand": [
+      "GH-Q72",
+      "GH-Q68",
+      "GH-Q69",
+      "GH-Q73",
+      "GH-Q71"
+    ]
+  }
+}
