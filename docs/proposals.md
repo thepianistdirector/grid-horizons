@@ -23,3 +23,25 @@ The original file remains usable. Return to it for recovery. Manual edits change
 Send exactly `schema` (grid-horizons.proposal/v1), `base_sha256` (canonical study hash), `field` and `value`. Choose a contested site using `choices.data-center` or another existing overlap. Only `utility` and `consumer` are valid values. Economic alternatives may change one of `planned_year`, `lead_years`, `annual_budget_usd`, `reinforce_usd`, `efficiency_usd`, `solar_usd` or `discount_rate`. Raw forecasts, units, solver settings, physical limits and automation flags are outside scope.
 
 Try a wrong suggestion by replacing the field with `consumer.unit` and its value with `kWh`. Preview rejects this before solving. Even a syntactically valid budget can make every calendar infeasible. Review the consequences before keeping any change.
+
+## Work without MCP
+
+Create a local folder containing Markdown, a versioned JSON decision, an editable CSV comparison and file hashes. These outputs disclose calendar dates, option states and costs. They omit site identities, profiles, topology and constraint locations. Examine the files before choosing what to share. No command sends anything.
+
+```sh
+python3 grid-horizons.py plan export study.json --output results
+python3 grid-horizons.py plan check-export results
+```
+
+Expect `CHECKSUMS_MATCH`. This compares local bytes to the manifest. Treat the packet as an aggregate for cross-study comparisons. Do not infer physical feasibility from a checksum.
+
+For a reviewer authorized to see **both complete fictional forecasts and all assumptions**, explicitly include the editable study.
+
+```sh
+python3 grid-horizons.py plan export study.json --include-study --output review
+python3 grid-horizons.py plan check-export review
+python3 grid-horizons.py plan suggest review/study.json --site data-center --output return.json
+python3 grid-horizons.py plan preview study.json return.json
+```
+
+Expect `REPLAY_MATCH` on the matching build. Keep returned suggestions outside the packet. The local originator can preview against current inputs and reject a stale response. A copied packet and a rewritten manifest can agree with each other. Retain a trusted reference separately.

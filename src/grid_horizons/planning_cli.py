@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import comparison, forecast, planning_review, planning_trace, portfolio
+from . import comparison, forecast, planning_exchange, planning_review, planning_trace, portfolio
 from .contracts import load_json
 
 
@@ -37,8 +37,20 @@ def main(argv):
         if name in ('compare', 'suggest'):
             command.add_argument('--site', required=True)
         command.add_argument('--output', type=Path, required=name == 'accept')
+    export = commands.add_parser('export', help='Save portable results in a new directory')
+    export.add_argument('input', type=Path)
+    export.add_argument('--include-study', action='store_true', help='Also disclose both full fictional forecasts')
+    export.add_argument('--output', type=Path, required=True)
+    check = commands.add_parser('check-export', help='Check saved results and replay included inputs')
+    check.add_argument('directory', type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.action == 'export':
+            emit(planning_exchange.export(load_json(args.input), args.output, include_study=args.include_study))
+            return 0
+        if args.action == 'check-export':
+            emit(planning_exchange.verify(args.directory))
+            return 0
         if args.action == 'example':
             result = forecast.example()
         elif args.action == 'suggest':
