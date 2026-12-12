@@ -167,16 +167,26 @@ def diagnose(study, failure):
 
     if scenario:
         evaluations = []
+        outcomes = []
         for policy in scenario['policies']:
             name = policy['id'] + '.json'
             record = load(name)
             try:
                 evaluation = lab.verify_policy(scenario, policy, record)
+                outcomes.append((record['raw']['state'], len(record['raw']['rows'])))
                 evaluations.append(dict(policy=policy['id'], **evaluation))
             except READ_ERRORS as exc:
                 add(name, 'matching policy and independent evaluation', str(exc), 'inconsistent record')
+        try:
+            lab.verify_boundaries(outcomes)
+        except ValueError as exc:
+            add('study', 'one shared cancellation boundary', str(exc), 'mixed policy records')
         summary = load('summary.json')
         if isinstance(summary, dict):
+            try:
+                lab.verify_summary_fields(summary)
+            except READ_ERRORS as exc:
+                add('summary.json', 'valid v2 summary fields', str(exc), 'invalid summary metadata')
             if summary.get('name') != scenario['name']:
                 add('summary.json', scenario['name'], summary.get('name'), 'different scenario name')
             if len(evaluations) == len(scenario['policies']):

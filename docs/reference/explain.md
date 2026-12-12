@@ -24,4 +24,6 @@ A failed solve leaves feasibility unresolved. A completed trajectory can violate
 
 `verify --explain` keeps the normal success output. A rejection returns exit code 2 and a JSON list of failures with file, expected value, observed value and possible cause. The extra checks run only after rejection. A missing or unreadable checksum index prevents file comparisons. Invalid inputs or records can also prevent dependent checks. Causes are hypotheses.
 
+A summary must record a nonnegative elapsed time in seconds. A cancellation applies to all policies at one interval boundary, except those whose solver already failed. Even if individual file hashes match, conflicting boundaries invalidate the study.
+
 Keep the original evidence. Reopen a clean copy with the recorded build and compare the affected files. Plain `verify` still stops at the first error.

@@ -135,3 +135,27 @@ class ExplainTests(unittest.TestCase):
         self.rewrite('summary.json', summary)
         result = json.loads(self.cli('verify', self.study, '--explain', expected=2))
         self.assertEqual(result['failures'][0]['file'], 'summary.json')
+
+    def test_rehashed_summary_names_invalid_field(self):
+        summary = lab.run(self.scenario, self.study)
+        for key, value in [('seconds', None), ('seconds', True), ('seconds', -1),
+                           ('schema', 'other'), ('ranking_objective', 'other')]:
+            with self.subTest(key=key, value=value):
+                edited = dict(summary)
+                if value is None:
+                    del edited[key]
+                else:
+                    edited[key] = value
+                self.rewrite('summary.json', edited)
+                result = json.loads(self.cli('verify', self.study, '--explain', expected=2))
+                issue = result['failures'][0]
+                self.assertEqual(issue['file'], 'summary.json')
+                self.assertIn(key, issue['actual'])
+
+    def test_report_cross_policy_cancellation_mismatch(self):
+        lab.run(self.scenario, self.study, stop_after=5)
+        record = lab.read(self.study / 'baseline.json')
+        record['raw']['rows'].pop()
+        self.rewrite('baseline.json', record)
+        result = json.loads(self.cli('verify', self.study, '--explain', expected=2))
+        self.assertIn('cancellation', result['failures'][0]['actual'])
