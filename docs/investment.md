@@ -1,0 +1,32 @@
+# What changes the investment year?
+
+Use the [forecast exercise](forecast.md) to save a resolved `chosen.json`. Run these from the source checkout.
+
+```sh
+python3 grid-horizons.py plan prepare chosen.json --output study.json
+python3 grid-horizons.py plan solve study.json --output calendar.json
+```
+
+## Read the decision
+
+Start with the fictional 2037 reinforcement. Each row below changes one assumption relative to the first row. Keep each original input and write a fresh result.
+
+| Input | First no-build breach | Least discounted capital among feasible choices |
+| --- | --- | --- |
+| Consumer forecast | Winter 2034 | Advance reinforcement to 2034, order in 2032 |
+| Same forecast, planned year 2031 | Winter 2034 | Delay reinforcement to 2034 |
+| Utility forecast | None observed through 2047 | Abandon this planned reinforcement within the horizon |
+| Annual capital budget of USD 1 | Winter 2034 | Infeasible with the given projects |
+| One solver iteration | Unknown | Inconclusive, no ranking |
+
+The first case reaches 1.017392 times the current limit on branch 0–1 in winter 2034 at interval 1 (06:00–12:00). Follow `options[0].first_violation` to the year, season and option in `cases`. The preferred USD 120,000 project costs USD 98,724.30 discounted to 2028 at 5% per year. A zero-cost no-build option can enter the ranking only if all checks pass.
+
+## What the calculation assumes
+
+- A 100 kVA, 12.47 kV base. Buses 1–4 represent the factory, school, hospital and data center. Bus 0 supplies bus 1, which feeds the other three. Each line uses 0.006 + j0.004 pu. Reactive demand in kvar is 0.25 times active demand in kW. Each year tests two independent representative days. Default winter demand is multiplied by 1.10. Summer uses 1.00.
+- Test no build plus every commissioning year for three projects. Reinforcement increases the first line's current allowance. Efficiency reduces the data center's demand at unchanged assumed service. Solar supplies bus 4 at fractions 0, 0.6, 1, 0 of its rating, halved in winter. Projects persist once online. No load shedding, dispatch, asset combinations, transformer heating, running costs, inflation or salvage.
+- Charge all capital to the order year. Apply the same budget ceiling in every year. Orders before the first study year are unavailable. Minimize capital divided by (1 + discount rate) raised to the number of years from study start to order. Break exact cost ties by later commissioning then option name.
+- Evaluate each distinct project, season and year once with [AC v2](v1/MODEL.md). Reuse the pre-build baseline. Require a 1e-10 pu solver update, independent residual within 1e-7 pu and energy balance within 1e-6 kWh. An unresolved cheaper or tied calendar blocks preference. A known violation still disqualifies a calendar even if another day is unresolved. Both findings remain visible.
+- ADVANCE, DELAY and KEEP compare the selected online year with the proposed year. ABANDON means no reinforcement within the horizon, possibly with another project instead. Check the preferred option. A later forecast can change any result.
+
+This is a fictional sensitivity exercise. Two days per year cannot establish annual energy, reliability, national adequacy or a real capital decision.
