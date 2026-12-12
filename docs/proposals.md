@@ -47,3 +47,5 @@ python3 grid-horizons.py plan preview study.json return.json
 ```
 
 The full manifest also discloses the implementation hash, Python version, system and machine type. Expect `REPLAY_MATCH` on the matching build and runtime. A missing or different identity stops verification before replay. Keep returned suggestions outside the packet. The local originator can preview against current inputs and reject a stale response. A copied packet and a rewritten manifest can agree with each other. Retain a trusted reference separately.
+
+[Use the read-only Python API and local MCP tools](planning-agents.md) to compare and preview the same inputs.
