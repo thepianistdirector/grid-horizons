@@ -16,7 +16,7 @@ def changes(before, after, path=''):
     elif isinstance(before, list) and isinstance(after, list):
         for i, (a, b) in enumerate(zip_longest(before, after)):
             yield from changes(a, b, f'{path}[{i}]')
-    elif before != after or type(before) is not type(after):
+    elif lab.data_bytes(before) != lab.data_bytes(after):
         yield dict(path=path, before=before, after=after)
 
 

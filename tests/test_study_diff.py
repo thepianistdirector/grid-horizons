@@ -91,3 +91,31 @@ class StudyDiff(unittest.TestCase):
             self.assertEqual(report['state'], 'REJECTED')
             self.assertNotIn('policies', report)
             record.write_bytes(original)
+
+    def test_diff_rejects_rehashed_failure_and_boolean_evidence(self):
+        scenario = ac.example()
+        scenario['solver']['max_iterations'] = 1
+        lab.run(scenario, self.right)
+        self.assertEqual(self.compare()['policies']['baseline']['after']['failed_interval'], 0)
+        for folder, name in [(self.right, 'baseline.json'), (self.left, 'summary.json')]:
+            data = lab.read(folder / name)
+            if name == 'baseline.json':
+                data['raw']['failed_interval'] = 95
+            else:
+                data['policies'][0]['intervals'][0]['voltage_pu'][0] = True
+            before = (folder / name).read_bytes()
+            for content in (lab.data_bytes(data), before):
+                (folder / name).write_bytes(content)
+                index = folder / 'checksums.json'
+                checks = lab.read(index)
+                checks[name] = lab.sha(content)
+                index.write_bytes(lab.data_bytes(checks))
+                if content != before:
+                    with self.subTest(name=name):
+                        self.compare(2)
+
+    def test_signed_zero_is_a_change_to_the_encoded_input(self):
+        scenario = ac.example()
+        scenario['policies'][0]['dispatch_kw'][0] = -0.0
+        lab.run(scenario, self.right)
+        self.assertEqual([x['path'] for x in self.compare()['inputs']], ['policies[0].dispatch_kw[0]'])
