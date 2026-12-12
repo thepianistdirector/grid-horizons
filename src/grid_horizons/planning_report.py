@@ -98,7 +98,11 @@ def _deferral(report):
     wait = report['wait_one_year']
     if not wait:
         return 'No one-year comparison within the horizon for the shared choice.'
-    reason = 'No eligible saving' if wait['state'] == 'INFEASIBLE' else 'Savings unresolved'
+    reason = {
+        'INFEASIBLE': 'No eligible saving',
+        'INCONCLUSIVE': 'Savings unresolved',
+        'FEASIBLE': 'Delay meets both forecasts',
+    }[wait['state']]
     return (f"{LABELS[wait['option']]} in {wait['online_year']} · {wait['state']}. "
             f"{reason}.<br>{_exclusion(wait, 'both')}")
 

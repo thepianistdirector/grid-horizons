@@ -53,7 +53,7 @@ python3 grid-horizons.py lab run winter.json --output winter-day
 python3 grid-horizons.py lab verify winter-day
 ```
 
-Open `winter-day/report.html` at interval 1. Match the current ratio in the first branch to `intervals[1].branch_loading[0]` in the explanation. Compare the complex power residual with 1e-7 pu, the solver update with 1e-10 pu and the day energy residual with 1e-6 kWh. For a build date use `none` before commissioning and the project name on or after commissioning. The scenario hash uses the exact lab serialization of scenario.json, including the trailing newline. The study input hash uses compact canonical JSON. The calendar records the lab build and runtime identity. A different or missing identity blocks replay before the solver runs.
+Open `winter-day/report.html` at interval 1. Match the current ratio in the first branch to `intervals[1].branch_loading[0]` in the explanation. Compare the complex power residual with 1e-7 pu, the solver update with 1e-10 pu and the day energy residual with 1e-6 kWh. For a build date use `none` before commissioning and the project name on or after commissioning. The scenario hash uses the exact lab serialization of scenario.json, including the trailing newline. The study input hash uses compact canonical JSON. Calendar replay requires the recorded build and runtime identity, including the exact Python patch version, system and machine type. A mismatch or missing identity blocks replay before the solver runs. The separate `lab verify` command checks the implementation hash without requiring the same machine.
 
 ## Present a decision offline
 

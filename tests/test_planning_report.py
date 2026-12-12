@@ -70,8 +70,17 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(output.read_text(), 'kept')
 
     def test_small_breach_remains_distinct_and_hash_scope_is_explicit(self):
-        self.study['assumptions']['existing_limit_pu'] = 1.0173920084138282 / 1.0000002
+        violation = portfolio.solve(self.study)['options'][0]['first_violation']
+        self.study['assumptions']['existing_limit_pu'] = violation['value'] / 1.0000002
         html = self.render()
         self.assertIn('1.0000002', html.split('class="note"')[1].split('</p>')[0])
         self.assertIn('whole study variant', html)
         self.assertNotIn('Eligible discounted saving', html)
+
+    def test_only_unresolved_deferral_is_labelled_unresolved(self):
+        wait = dict(option='reinforce', online_year=2035, outcomes={})
+        for state in ('FEASIBLE', 'INFEASIBLE', 'INCONCLUSIVE'):
+            with self.subTest(state=state):
+                note = planning_report._deferral(dict(wait_one_year=dict(wait, state=state)))
+                self.assertEqual('Savings unresolved' in note, state == 'INCONCLUSIVE')
+                self.assertEqual('No eligible saving' in note, state == 'INFEASIBLE')
