@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import forecast, portfolio
+from . import comparison, forecast, portfolio
 from .contracts import load_json
 
 
@@ -19,15 +19,19 @@ def emit(value, output=None):
 def main(argv):
     parser = argparse.ArgumentParser(prog='grid-horizons plan', description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
-    for name in ('example', 'reconcile', 'prepare', 'solve'):
+    for name in ('example', 'reconcile', 'prepare', 'solve', 'compare'):
         command = commands.add_parser(name)
         if name != 'example':
             command.add_argument('input', type=Path)
+        if name == 'compare':
+            command.add_argument('--site', required=True)
         command.add_argument('--output', type=Path)
     args = parser.parse_args(argv)
     try:
         if args.action == 'example':
             result = forecast.example()
+        elif args.action == 'compare':
+            result = comparison.compare(load_json(args.input), args.site)
         else:
             action = dict(reconcile=forecast.reconcile, prepare=portfolio.prepare, solve=portfolio.solve)
             result = action[args.action](load_json(args.input))
