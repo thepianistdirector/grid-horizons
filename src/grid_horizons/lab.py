@@ -10,6 +10,7 @@ import platform
 import sys
 import time
 import zipfile
+import zlib
 from pathlib import Path
 from . import ac
 from .ac_check import evaluate
@@ -94,9 +95,13 @@ def import_study(archive,output):
         if len(entries)>40 or sum(x.file_size for x in entries)>128*1024*1024: raise ValueError('archive resource bound exceeded')
         names=[x.filename for x in entries]
         if len(names)!=len(set(names)) or any(Path(n).name!=n or '\\' in n or n in ('.','..') for n in names): raise ValueError('unsafe archive paths')
-        output.mkdir(parents=True,exist_ok=False)
-        for item in entries:
-            with (output/item.filename).open('xb') as f: f.write(z.read(item))
+        if any(x.flag_bits&1 or x.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) for x in entries): raise ValueError('archive members must be unencrypted stored or deflated files')
+        # Decode every member before creating the output, so an unreadable archive leaves nothing behind.
+        try: contents=[z.read(item) for item in entries]
+        except (zlib.error,EOFError) as exc: raise ValueError('archive member cannot be decompressed') from exc
+    output.mkdir(parents=True,exist_ok=False)
+    for item,data in zip(entries,contents):
+        with (output/item.filename).open('xb') as f: f.write(data)
     return verify(output)
 
 

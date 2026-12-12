@@ -3,6 +3,7 @@ import json
 import math
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from grid_horizons import ac
 from grid_horizons.ac_check import evaluate
@@ -54,3 +55,17 @@ class ACLabTests(unittest.TestCase):
    self.assertEqual((d/'a'/'baseline.json').read_bytes(),(d/'b'/'baseline.json').read_bytes())
    (d/'b'/'baseline.json').write_text('{}')
    with self.assertRaises(ValueError):verify(d/'b')
+ def test_unreadable_archives_are_rejected_before_any_output(self):
+  with tempfile.TemporaryDirectory() as d:
+   d=Path(d)
+   with zipfile.ZipFile(d/'a.zip','x',compression=zipfile.ZIP_DEFLATED) as z:z.writestr('scenario.json','{}'*4000)
+   good=(d/'a.zip').read_bytes()
+   with zipfile.ZipFile(d/'a.zip') as z:local=z.infolist()[0].header_offset;central=z.start_dir
+   data=local+30+int.from_bytes(good[local+26:local+28],'little')+int.from_bytes(good[local+28:local+30],'little')
+   # A reserved deflate block type, the encryption flag and an unsupported compression method.
+   for label,patches in [('corrupt',[(data,7)]),('encrypted',[(local+6,good[local+6]|1),(central+8,good[central+8]|1)]),('method',[(local+8,99),(central+10,99)])]:
+    raw=bytearray(good)
+    for offset,value in patches:raw[offset]=value
+    (d/(label+'.zip')).write_bytes(raw)
+    with self.assertRaises(ValueError,msg=label):import_study(d/(label+'.zip'),d/label)
+    self.assertFalse((d/label).exists(),label)
