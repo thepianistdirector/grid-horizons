@@ -69,8 +69,8 @@ def verify_policy(s, p, record):
     else:
         raise ValueError('unknown failure state')
     if canonical_bytes(ev) != canonical_bytes(record['evaluation']):
-        raise ValueError('independent evaluation mismatch')
-    # Equation residuals alone cannot establish convergence within the declared budget.
+        kind = 'independent' if raw['state'] == 'SOLVED' else 'failure'
+        raise ValueError(f'{kind} evaluation mismatch')
     stop = len(raw['rows']) if raw['state'] == 'CANCELLED' else None
     if canonical_bytes(raw) != canonical_bytes(ac.produce(s, p, stop)):
         raise ValueError('policy result differs from replay')
