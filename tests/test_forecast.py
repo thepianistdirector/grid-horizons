@@ -69,3 +69,35 @@ class ForecastTests(unittest.TestCase):
             self.assertEqual(cli(*command).returncode, 0)
             self.assertEqual(json.loads((path / 'out.json').read_text()), forecast.reconcile(data))
             self.assertEqual(cli(*command).returncode, 2)
+
+    def test_declining_decimal_reaches_zero(self):
+        data = forecast.example()
+        data['choices']['data-center'] = 'consumer'
+        site = data['utility']['sites'][0]
+        site.update(start=2044, peak=.3, annual_increment=-.1)
+        self.assertEqual(forecast.reconcile(data)['sites']['factory'][-1], [0.] * 4)
+        site['annual_increment'] = -.10000000000000002
+        with self.assertRaisesRegex(ValueError, '2047'):
+            forecast.reconcile(data)
+
+    def test_runtime_rejection_precedes_dispatch_and_output(self):
+        from contextlib import redirect_stdout, redirect_stderr
+        from io import StringIO
+        from unittest.mock import patch
+        from grid_horizons import cli
+
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / 'pair.json'
+            for name, value in [('platform', 'win32'), ('version_info', (3, 11, 9))]:
+                with self.subTest(name=name), patch.object(sys, name, value):
+                    out = StringIO()
+                    with redirect_stdout(out):
+                        self.assertEqual(cli.main(['plan', 'example', '--output', str(file)]), 2)
+                    self.assertFalse(file.exists())
+                    self.assertEqual(json.loads(out.getvalue())['state'], 'UNSUPPORTED_ENVIRONMENT')
+                    self.assertEqual(json.loads(out.getvalue())['platform'], sys.platform)
+                    out, err = StringIO(), StringIO()
+                    with redirect_stdout(out), redirect_stderr(err):
+                        self.assertEqual(cli.main(['plan', 'mcp']), 2)
+                    self.assertEqual(out.getvalue(), '')
+                    self.assertEqual(json.loads(err.getvalue())['state'], 'UNSUPPORTED_ENVIRONMENT')

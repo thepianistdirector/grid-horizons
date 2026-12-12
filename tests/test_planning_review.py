@@ -30,7 +30,7 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(diff['change']['to'], 'utility')
         changed = review.accept(original, proposal, diff['review_sha256'])
         self.assertEqual(changed['assumptions']['solar_usd'], 85321)
-        self.assertEqual(digest(changed), diff['output_sha256'])
+        self.assertEqual(review.review_digest(changed), diff['output_sha256'])
         self.assertEqual(original, snapshot)
         with self.assertRaisesRegex(ValueError, 'stale'):
             review.preview(changed, proposal)
@@ -73,3 +73,20 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual((root / 'study.json').read_bytes(), source)
             self.assertEqual((root / 'patch.json').read_bytes(), before)
             self.assertEqual(lab.read(root / 'new.json')['forecasts']['choices']['data-center'], 'utility')
+
+    def test_json_client_normalizes_continuous_numbers_only(self):
+        original = example()
+        client = json.loads(json.dumps(original), parse_float=lambda x: int(x[:-2]) if x.endswith('.0') else float(x))
+        self.assertNotEqual(digest(original), digest(client))
+        proposal = review.suggest(client, 'data-center')
+        self.assertEqual(proposal['base_sha256'], digest(client))
+        manual = review.preview(original, proposal)
+        remote = review.preview(client, proposal)
+        self.assertEqual(manual['review_sha256'], remote['review_sha256'])
+        self.assertEqual(review.accept(original, proposal, remote['review_sha256'])['forecasts']['choices'],
+                         {'data-center': 'utility'})
+        for key, bad in [('lead_years', 2.0), ('lead_years', True), ('summer_factor', True)]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                data = deepcopy(client)
+                data['assumptions'][key] = bad
+                review.preview(data, proposal)

@@ -96,3 +96,32 @@ class InvestmentTests(unittest.TestCase):
         self.assertEqual(result['decision'], 'INFEASIBLE')
         self.assertEqual(result['ranking'], [])
         self.assertIn('LEAD_TIME', result['options'][1]['blocked_by'])
+
+    def test_validate_seasonal_domain_before_solving(self):
+        data = study()
+        pair = data['forecasts']
+        pair['utility']['sites'][0].update(peak=9500, annual_increment=0)
+        with self.assertRaisesRegex(ValueError, 'factory.*2028.*winter.*10000'):
+            portfolio.prepare(pair)
+        data['assumptions'].update(winter_factor=1, summer_factor=2)
+        with self.assertRaisesRegex(ValueError, 'factory.*2028.*summer'):
+            portfolio.validate(data)
+
+    def test_breach_keeps_its_year_with_same_year_failure(self):
+        data = study()
+        data['assumptions'].update(winter_factor=.2, summer_factor=3,
+                                   existing_limit_pu=.02, max_iterations=4)
+        result = portfolio.solve(data)
+        base = result['options'][0]
+        self.assertEqual(base['first_failure']['year'], 2028)
+        self.assertEqual(base['first_violation']['year'], 2028)
+        self.assertEqual(result['first_need_year'], 2028)
+
+    def test_calendar_records_lab_identity_and_scenario_digest(self):
+        from grid_horizons import lab
+        data = study()
+        demand = portfolio.validate(data)
+        case = portfolio._scenario(demand, data['assumptions'], 0, 'winter', 'none')
+        result = portfolio.solve(data)
+        self.assertEqual(result['cases'][0]['scenario_sha256'], lab.sha(lab.data_bytes(case)))
+        self.assertEqual(result['identity'], lab.identity())

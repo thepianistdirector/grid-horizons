@@ -4,7 +4,7 @@ Use the [fictional forecast pair](forecast.md) and [investment study](investment
 
 ## Python API v1
 
-Run from the checkout root with CPython 3.12 or 3.13.
+Run from the checkout root with CPython 3.12 or newer on Linux or macOS.
 
 ```sh
 PYTHONPATH=src python3 - <<'PY'

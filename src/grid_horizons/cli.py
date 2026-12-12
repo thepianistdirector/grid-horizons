@@ -80,16 +80,27 @@ def brief_study(summary: dict, path: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     arguments = sys.argv[1:] if argv is None else argv
-    if arguments and arguments[0] == "plan":
-        from .planning_cli import main as planning_main
-        return planning_main(arguments[1:])
     if arguments and arguments[0] == "lab":
         from .lab import main as lab_main
         return lab_main(arguments[1:])
-    args = parser().parse_args(arguments)
+    planning = bool(arguments and arguments[0] == "plan")
+    args = None if planning else parser().parse_args(arguments)
     if sys.platform not in {"linux", "darwin"} or sys.implementation.name != "cpython" or sys.version_info[:2] < (3, 12):
-        emit({"state": "UNSUPPORTED_ENVIRONMENT", "required": "Linux or macOS with CPython 3.12+; packaged v1.0.0rc4 verification used Linux CPython 3.12.14"})
+        error = {
+            "state": "UNSUPPORTED_ENVIRONMENT",
+            "required": "Linux or macOS with CPython 3.12+; packaged v1.0.0rc4 verification used Linux CPython 3.12.14",
+            "platform": sys.platform,
+            "implementation": sys.implementation.name,
+            "python_version": ".".join(map(str, sys.version_info[:3])),
+        }
+        if planning and arguments[1:2] == ["mcp"]:
+            print(json.dumps(error), file=sys.stderr)
+        else:
+            emit(error)
         return 2
+    if planning:
+        from .planning_cli import main as planning_main
+        return planning_main(arguments[1:])
     from .coordinator import (StudyError, run_study, resume_study, reconcile_study,
                               verify_study, rerun_study)
     try:

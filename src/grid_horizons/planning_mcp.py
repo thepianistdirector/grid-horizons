@@ -55,6 +55,9 @@ class Session:
                               structuredContent=data, isError=False)
             except ValueError as exc:
                 result = dict(content=[dict(type='text', text=str(exc))], isError=True)
+            except Exception:
+                # Contain an unexpected tool error at the protocol boundary.
+                return _error(key, -32603, 'Internal planning tool error')
         else:
             return _error(key, -32601, 'Method not found')
         return dict(jsonrpc='2.0', id=key, result=result)

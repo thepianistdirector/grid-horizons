@@ -1,5 +1,5 @@
 """Trace a calendar through its original AC model and reject changed evidence."""
-from . import forecast, portfolio
+from . import forecast, lab, portfolio
 from .contracts import canonical_bytes, digest
 
 
@@ -43,6 +43,8 @@ def verify(study, calendar):
     """Require exact replay of every case, exclusion, rank and investment date."""
     if not isinstance(calendar, dict) or calendar.get('input_sha256') != digest(study):
         raise ValueError('calendar.input_sha256 does not match the supplied study')
+    if canonical_bytes(calendar.get('identity')) != canonical_bytes(lab.identity()):
+        raise ValueError('different build or runtime, or missing identity. Replay with the original build.')
     expected = portfolio.solve(study)
     _match(expected, calendar, 'calendar')
     return dict(state='REPLAY_MATCH', calendar_sha256=digest(calendar),
