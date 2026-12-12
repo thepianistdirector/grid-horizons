@@ -1,12 +1,9 @@
-"""Consume owner dispatches on the trusted default branch. Never load a PR tree."""
+"""Shared validators and offline replay of the former dispatch protocol. No network entry point."""
 import base64
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
-import sys
-import urllib.request
 
 REPO = 'thepianistdirector/grid-horizons'
 WORKFLOW = '.github/workflows/review-bound.yml'
@@ -49,7 +46,7 @@ def written(value):
 def family(profile):
     fields(profile, 'model effort')
     model = written(profile['model'])
-    require(model in FAMILIES and profile['effort'] == 'high', 'unsupported model or effort')
+    require(model in FAMILIES and profile['effort'] in ('high', 'xhigh'), 'unsupported model or effort')
     return FAMILIES[model]
 
 
@@ -140,13 +137,15 @@ def merge_base(api, base, head):
     return api(f'/compare/{base}...{head}')['merge_base_commit']['sha']
 
 
-def current(api, subject, trusted):
+def current(api, subject, trusted, *, live_branch=None):
     require(api('/commits/main')['sha'] == trusted, 'default branch moved')
     p = api(f"/pulls/{subject['pr']}")
     require(p['state'] == 'open' and p['mergeable'] is True and p['number'] == subject['pr']
             and (subject['base_ref'] != 'main' or subject['base'] == trusted)
             and p['user']['id'] == subject['author_id']
-            and p['head']['sha'] == subject['head'] and p['base']['sha'] == subject['base']
+            and p['head']['sha'] == subject['head']
+            and (p['base']['sha'] == subject['base'] or
+                 (live_branch == subject['base'] and p['base']['sha'] == subject['merge_base']))
             and p['base']['ref'] == subject['base_ref']
             and p['merge_commit_sha'] == subject['integration'], 'PR binding changed')
     require(merge_base(api, subject['base'], subject['head']) == subject['merge_base'], 'wrong merge base')
@@ -258,28 +257,5 @@ def receive(event, env, api):
     return decision
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
-
-
-def github(path, data=None):
-    headers = {'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}
-    if data is not None or os.environ.get('GH_TOKEN'):
-        headers['Authorization'] = 'Bearer ' + os.environ['GH_TOKEN']
-    req = urllib.request.Request('https://api.github.com/repos/' + REPO + path,
-                                 data=json.dumps(data).encode() if data else None,
-                                 headers=headers)
-    with urllib.request.build_opener(NoRedirect).open(req, timeout=15) as response:
-        return json.load(response)
-
-
 if __name__ == '__main__':
-    try:
-        if len(sys.argv) == 3 and sys.argv[1] == 'check-audit':
-            print(check_audit(json.loads(Path(sys.argv[2]).read_text()), github))
-        else:
-            require(len(sys.argv) == 1)
-            print(receive(json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text()), os.environ, github))
-    except (KeyError, TypeError, ValueError, OSError, IndexError):
-        sys.exit('review-bound rejected missing, inconsistent or unverifiable evidence')
+    raise SystemExit('Dispatch retired. Run tools/review_comments.py check-audit from trusted main.')

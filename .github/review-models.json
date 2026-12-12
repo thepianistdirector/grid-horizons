@@ -5,5 +5,64 @@
     "gemini-4-neon": "google",
     "gemini-4-neon-high": "google",
     "gemini-4-neon-medium": "google"
+  },
+  "historicalModels": {
+    "gpt-6.2-astra": "openai"
+  },
+  "groupedReviews": {
+    "repository": "thepianistdirector/grid-horizons",
+    "pulls": {
+      "27": {
+        "reviewed": "6fa60e5235eced6658ae85770796ef87f2ee55a1",
+        "base": "72232f639bb2a6cfc38969b82c8f38424d414b1b",
+        "digest": "b8fbc0ca049687c01a5b6fba6fe2bc7798ec8d57f3787891c0d2ca7bfba70f93",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "6fa60e5235eced6658ae85770796ef87f2ee55a1"
+      },
+      "28": {
+        "reviewed": "419a8e71212efd6d07996a031455448640565a48",
+        "base": "72232f639bb2a6cfc38969b82c8f38424d414b1b",
+        "digest": "133b5e3e0b26a99c4d95eb7700425ba929f39ba2bab44dd0cd7805922f3b9934",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "419a8e71212efd6d07996a031455448640565a48"
+      },
+      "30": {
+        "reviewed": "f72c63d9cc9e4dd3fb07ebc867208debb4413988",
+        "base": "72232f639bb2a6cfc38969b82c8f38424d414b1b",
+        "digest": "07c025d95fcf58f797b339b935fcbc5fc8a2bab9def386bff162ce5945846bbf",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "f72c63d9cc9e4dd3fb07ebc867208debb4413988"
+      },
+      "31": {
+        "reviewed": "a8b5433f1e4ecbeb54583f97c2ea741e016c456f",
+        "base": "72232f639bb2a6cfc38969b82c8f38424d414b1b",
+        "digest": "10ca8da5ef8b6d24da6e45ac7d8b54c26feb0a0d892545304f795b61be462cb8",
+        "opus": "APPROVE",
+        "astra": "CLEAR",
+        "round": 3,
+        "candidate": "a8b5433f1e4ecbeb54583f97c2ea741e016c456f"
+      }
+    },
+    "sources": {
+      "1": {
+        "opus": "01046054c18bdd66a2ccefda5f88e6f34482a85dc41a5a87044a0cbec8d9856d",
+        "astra": "37a591490322a3f68498567d991cb0e1084944d026c9703319c16a31b9f3d0b4"
+      },
+      "2": {
+        "opus": "be0b0492079936c030e1acc017dd894c1e3795bbc288ccad904ed2eac3a11550",
+        "astra": "75f4efdc8418a23276a75bc5d518a0b85e435de11d4cb93724c9cb1f33dc855a"
+      },
+      "3": {
+        "opus": "e30015317afd5cd86a00a9d14f832c7eafc00e425612a573748fe200fea4003e",
+        "astra": "5e52999d7205e1dc44f5f03fb4755271d1191c58fe8779b77b9414d8fb257638"
+      }
+    },
+    "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
   }
 }

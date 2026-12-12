@@ -1,32 +1,37 @@
-# Review evidence for one revision
+# Review evidence for Grid Horizons
 
-The repository owner attests to the original evidence. Keep the reports, exact model and effort records, commands and logs privately with the dispatch payload. The receiver checks the attestation and the GitHub revisions. It cannot establish what a model did from a hash alone. Never substitute an alias, rewrite historical identities or infer approval from PR text, a CI run or a correction.
+Run the preflight from the installed default branch before allocating a review. For example, for a verified Astra author with high effort, set `PR` to the open PR number and run the following command using existing owner access.
 
-This workflow starts only after installation on the default branch. Prior results for the model map alone do not cover the receiver, preflight or workflow. Ordinary CI, Gauntlet, contributor rules and integration checks still apply.
+```sh
+python3 -I tools/review_comments.py check-audit "$PR" gpt-6.3-astra@high claude-opus-5-5@high gemini-4-neon@high
+```
 
-## Before an audit
+Require exit zero and `PREFLIGHT_OK` with the exact head. Stop on any other result. The command makes GitHub reads only. It checks the installed code, model registry, identities, comment access, open revision and current consumer run. It requires a genuine missing-approvals result from the installed reader. An existing pass is no reason to spend another round. Repeat after changes. A new consumer cannot prove readiness from its own PR.
 
-1. The owner sends a GitHub `repository_dispatch` with event type `review-bound-preflight` and a `client_payload` containing only `plan`. Use the authenticated personal owner account. Nothing runs from a candidate branch.
-2. Wait for the first attempt to succeed. Acceptance of the dispatch alone proves nothing. The receiver checks the live PR, compares the merge base and verifies both integration parents. It writes and reads back pending statuses on the integration and head commits.
-3. Save the identical `plan` and integer `preflight` run ID as the two fields of `request.json`. From a trusted checkout of current `main`, require `python3 -I tools/review_bound.py check-audit request.json` to exit 0 and print `PREFLIGHT_OK` immediately before launch. This read-only command checks the installed code, model map, workflow, owner run, both receipts and live revisions. It starts no audit. Stop on drift, a missing receipt or an API error.
+## Trust and delivery
 
-The plan contains five fields.
+This Python port follows [Build Commons at 83ac4e3](https://github.com/thepianistdirector/build-commons/blob/83ac4e327a241276479d77bacda5b25272d54f85/.github/review-bound.md). The default branch handles PR conversation events and completion of CI or the unprivileged metadata notification. Events only wake the reader. It reads live GitHub objects, checks out its own trusted revision and writes one definitive `review-bound` status on the head. It checks both integration parents and rejects ambiguous heads, a changed target or changed evidence. The status includes a digest of the live PR binding. Existing CI, Gauntlet and integration requirements remain separate.
 
-- `subject` contains positive integer `pr` and GitHub PR `author_id`, branch name `base_ref`, and full lowercase commit IDs `base`, `merge_base`, `head` and `integration` (GitHub's current test merge).
-- `author` is the exact original model profile. `author_evidence` is the SHA-256 of the owner-verified attribution.
-- `reviewers` is an ordered pair of profiles. Each profile contains `model` and `effort`. Use the exact active ID in the installed map and explicit `high` effort. The receiver supports `gpt-6.3-astra`, `claude-opus-5-5`, `gemini-4-neon` and `gemini-4-neon-high`. Preserve retired IDs such as `gpt-6.2-astra` in the original records. They have no current alias.
-- `route` selects `APPROVED` for independent reviews or `BUILDER_FIXED` for retrospective correction evidence. Only the independent route permits an audit launch.
+The previous dispatch prototype has no live entry point. Its validators and offline replay tests remain. Do not use dispatches, status overrides, PR text as a vote, candidate policy, external artifacts or commands copied from evidence. PR 42 is excluded. Prior checks of the model map or dispatch prototype do not cover this reader.
 
-## Recording the result
+## Original owner comments
 
-After preflight, the owner sends `review-bound-receipt` with `plan`, `preflight` and `record`. In both routes the record repeats the exact `author` profile. Each `evidence` is a distinct lowercase SHA-256 of the corresponding retained evidence. The public status binds the complete payload using SHA-256 over sorted, compact Python JSON with ASCII escaping. Keep private details out of dispatches and use concise, non-sensitive finding references.
+Use only unedited repository-owner conversation comments on this PR, each consisting of `<!-- review-bound v1 -->` followed by a single fenced `json` object. The owner must check original private receipts before attesting. Keep reports, credentials, identities of people and private session links out of comments. Hashes alone confer no authority.
 
-**Independent approval.** Include `approvals` in plan order. Each entry contains `model`, `effort`, `head`, `merge_base`, `verdict` and `evidence`. Both verdicts must be `APPROVE`. The three families must be distinct. Only this route can set `review-bound` to success.
+Every record includes full lowercase `head_sha` and `base_sha` (the actual merge base), `pr_body_sha256` of the trimmed UTF-8 description, integer `round` from 1 through 3, `author_model` and `author_effort`. Match the single exact `Built-by:` and `Built-by-effort:` lines. Only `high` and `xhigh` are accepted. A medium-specific model cannot be promoted by changing the effort field. Keep historical identities including `gpt-6.2-astra` literal. A generic or missing owner attribution stays ineligible. Only a non-owner contributor without either declaration may use `external` in the author position and omit author effort.
 
-**Builder correction.** For the historic Astra builder, Opus review and supplementary Astra analysis, use a separate preflight on the corrected revision. Include the following fields.
+For ordinary reviews include `reviewer_model`, `effort`, `verdict`, the common `author_evidence_sha256` and a distinct `evidence_sha256` for each actual review. Only two current APPROVE records from distinct families outside the author family can pass this path. A later objection removes its family's vote. An unknown reviewer or malformed owner evidence cannot preserve an earlier pass.
 
-- `rounds` holds exactly three ordered records. Each contains `round`, `head`, `base`, `merge_base`, `opus` (APPROVE, NEEDS_EVIDENCE or CHANGES), `astra` (CLEAR, FINDINGS or UNVERIFIED), `findings` and `evidence` for the paired reports. Preserve actual verdicts. Every non-clear round and the final round need findings. Do not fill missing rounds.
-- `corrections` maps each distinct `finding` to one concrete `change`. The reviewed revisions must follow one history ending at the corrected head.
-- `before` and `after` each contain `head`, `command`, `test_sha256`, `result` and `evidence`. Require FAIL on the third reviewed revision and PASS on the changed head with identical test bytes and command. The receiver never executes these strings.
+## Pinned historical records
 
-A verified correction records success only under `review-bound/evidence`. Independent approval remains pending under `review-bound`. An incomplete write, a failed readback or an unsuccessful workflow run blocks use of the receipt. Recheck both commits and the current default branch before relying on any record.
+The owner decision `2026-12-12-tanduna-oss-tanduna-bc73-rollout-fc0f36` supplies four unchanged candidates in `groupedReviews` for PRs 27, 28, 30 and 31. No correction is currently pinned. An empty archive cannot qualify a candidate. Only the original owner branch and exact Astra author are eligible. Retain all records in order. Intervening or later owner evidence blocks this exception.
+
+Each pair contains a technical `claude-opus-5-5` record followed by a supplemental `gpt-6.3-astra` record. Include the exact `reviewer_model`, `effort`, `verdict`, distinct provider `review_id` from that round's sources, the pinned PR `evidence_sha256` and a `findings` array of stable IDs. The unchanged path requires round 3 APPROVE and CLEAR with empty findings. CLEAR never counts as an independent vote.
+
+The final owner record omits `reviewer_model` and binds the current head, merge base, author, body and round. Include `repo`, integer `pull_number`, live `target_sha`, `mode` equal to `neon-quota-outage`, pinned `quota_evidence_sha256` and `evidence_sha256`. For unchanged work use kind `grouped_review`, verdict `RECORDED` and numeric comment IDs `technical` and `supplementary`.
+
+A separately pinned correction requires kind `builder_correction`, verdict `BUILDER_FIXED` and all of the following.
+
+- Three ordered `rounds` reference all six original comments by `technical` and `supplementary`, with `round`, `head_sha` and `base_sha`. Preserve actual Opus APPROVE, CHANGES or NEEDS_EVIDENCE and Astra CLEAR or FINDINGS. UNVERIFIED cannot qualify. The final reviewed parent needs an actual Opus approval. Each non-clear result needs findings.
+- Every distinct finding has exactly one entry in `fixes` with `id`, `finding`, `correction`, `test`, and distinct observed `before` and `after` text. Grid Horizons also requires top-level `before` and `after` objects containing `head`, `command`, `test_sha256`, `result` and distinct log `evidence` digests. The same test bytes and command must FAIL on the third reviewed revision and PASS on the corrected head.
+- Include `reviewed_parent`, `checks` and integer `check_run_id` of this repository's completed successful CI workflow run for this PR and exact corrected head. The reviewed revision must be its sole parent. Recheck integration separately.

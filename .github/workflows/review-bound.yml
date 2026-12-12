@@ -1,9 +1,10 @@
 name: review-bound
-run-name: ${{ github.event.action }}
-
 "on":
-  repository_dispatch:
-    types: [review-bound-preflight, review-bound-receipt]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_run:
+    workflows: [CI, Review metadata]
+    types: [completed]
 
 permissions:
   actions: read
@@ -11,24 +12,28 @@ permissions:
   pull-requests: read
   statuses: write
 
+concurrency:
+  group: review-bound-${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
-  receive:
+  verify:
     if: >-
       github.repository == 'thepianistdirector/grid-horizons' &&
-      github.event.sender.id == github.event.repository.owner.id &&
-      github.ref == 'refs/heads/main' && github.run_attempt == 1
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      ((github.event_name == 'issue_comment' && github.event.issue.pull_request != null) ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    concurrency:
-      group: review-bound-${{ github.event.client_payload.plan.subject.pr }}
-      cancel-in-progress: false
     steps:
-      - name: Load the policy at the default branch event revision
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Verify owner evidence against live GitHub revisions
+          sparse-checkout: |
+            .github
+            tools
+      - name: Evaluate original owner records against the live revision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I tools/review_bound.py
+        run: python3 -I tools/review_comments.py
