@@ -68,3 +68,8 @@ class FirstStudy(unittest.TestCase):
         for term in TERMS:
             self.assertRegex(glossary, rf'(?im)^## {term}\n\n[A-Za-z]')
             self.assertIn('../glossary.md#' + term.replace(' ', '-') + ')', tutorial)
+
+    def test_long_term_scope_is_labelled(self):
+        text = (ROOT / 'README.md').read_text()
+        for label in ('2036', '20-year', '69/123', 'seasonal', 'research target'):
+            self.assertIn(label, text)

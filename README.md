@@ -4,6 +4,12 @@
 
 [First study](docs/tutorial/first-study.md) · [Expected results](docs/tutorial/expected-results.md) · [Model](docs/v1/MODEL.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
+## When should a project move?
+
+Our 2036 research target is a revisable 20-year plan for every country and large energy user. Compare the cost of investing now, waiting or dropping a project. Make the forecasts, service promises and first binding constraint visible to governments, utilities, factories and data centers.
+
+The [planning drafts](https://github.com/thepianistdirector/grid-horizons/pull/36) ask whether two forecasts count the same connection twice. Follow that branch’s [five-node investment exercise](https://github.com/thepianistdirector/grid-horizons/blob/5564eebf90a7f4bc416d07f8578664310c61dc32/docs/investment.md) to compare winter demand and lead times. This checkout’s starting exercise is the one-day AC lab below. Neither example establishes national feasibility.
+
 ## Try it offline
 
 From a fresh source checkout on Linux or macOS with CPython 3.12 or newer, run these commands once. No packages, accounts or network connection are required after download. Use fresh output names for another run.
@@ -37,7 +43,7 @@ Reproduce interval 73 and add a regression test showing that a smaller solver bu
 
 - The balanced AC lab admits original synthetic radial networks of 2–33 buses, 1–480 intervals totalling 24 hours and up to 16 policies. It models fixed power, solar, constant-efficiency storage and ideal source taps. The [glossary](docs/glossary.md) explains the units.
 - A separate evaluator checks solved trajectories against equations, conservation and limits. An integrity check cannot establish physical validity. The [three frozen studies](research/README.md) and [RC4 prerelease](https://github.com/thepianistdirector/grid-horizons/releases/tag/v1.0.0rc4) have their own build identities. Use the original build to verify old studies. With a compatible zipapp, substitute `grid-horizons.pyz` for `grid-horizons.py`.
-- Public feeder admission, independent engine comparisons, multi-day heating, dedicated EV and heat-pump models, held-out search and qualified review are [goals](ROADMAP.md). This is a teaching and research model. It offers no operational guidance or live connections.
+- [Research targets](ROADMAP.md) include rights-cleared IEEE 69/123-bus and SimBench studies, independent engine comparisons, multi-day heating, dedicated EV and heat-pump models, held-out search and qualified review. Across seasonal cases, can two feasible policies switch places on energy loss? An independent reviewer should be able to replay that comparison and a separate infeasible run. This is a teaching and research model. It offers no operational guidance or live connections.
 
 ## Keep the evidence
 
