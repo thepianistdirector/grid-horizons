@@ -48,6 +48,15 @@ class FirstStudy(unittest.TestCase):
                 self.assertEqual(base['violations'][0]['reason'], 'branch 0-1 current loading')
                 self.assertAlmostEqual(base['metrics']['max_loading'], 1.045543, places=6)
 
+                if page.name == 'README.md':
+                    for label, policy in [('Idle baseline', 'baseline'), ('Storage', 'storage')]:
+                        row = next(x for x in summary['policies'] if x['policy'] == policy)
+                        m = row['metrics']
+                        result = 'Feasible' if row['state'] == 'COMPLETED_VALID' else (
+                            f"{len(row['violations'])} overloads")
+                        self.assertTrue(all('current loading' in v['reason'] for v in row['violations']))
+                        self.assertIn(f"| {label} | {m['peak_import_kw']:.2f} | {m['total_loss_kwh']:.2f} | "
+                                      f"{m['max_loading']:.3f} | {result} |", text.splitlines())
                 if page.parent == TUTORIAL:
                     wider = json.loads((directory / 'wider/summary.json').read_text())
                     self.assertEqual(wider['ranking'], ['tap', 'baseline', 'combined', 'storage'])
@@ -71,5 +80,6 @@ class FirstStudy(unittest.TestCase):
 
     def test_long_term_scope_is_labelled(self):
         text = (ROOT / 'README.md').read_text()
+        self.assertNotRegex(text, r'/blob/[a-f0-9]{40}/docs/investment\.md')
         for label in ('2036', '20-year', '69/123', 'seasonal', 'research target'):
             self.assertIn(label, text)

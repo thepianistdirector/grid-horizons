@@ -8,7 +8,7 @@
 
 Our 2036 research target is a revisable 20-year plan for every country and large energy user. Compare the cost of investing now, waiting or dropping a project. Make the forecasts, service promises and first binding constraint visible to governments, utilities, factories and data centers.
 
-The [planning drafts](https://github.com/thepianistdirector/grid-horizons/pull/36) ask whether two forecasts count the same connection twice. Follow that branch’s [five-node investment exercise](https://github.com/thepianistdirector/grid-horizons/blob/5564eebf90a7f4bc416d07f8578664310c61dc32/docs/investment.md) to compare winter demand and lead times. This checkout’s starting exercise is the one-day AC lab below. Neither example establishes national feasibility.
+One research question is whether two forecasts count the same connection twice. The one-day AC lab below gives you a starting point for tracing local constraints. It cannot establish national feasibility.
 
 ## Try it offline
 
@@ -26,7 +26,7 @@ Open **day/report.html** locally. Select **baseline**, move to interval **73** (
 
 | Default synthetic day | Peak import (kW) | Total loss (kWh) | Highest current / limit | Result |
 | --- | ---: | ---: | ---: | --- |
-| Idle baseline | 91.21 | 7.68 | 1.046 | Six overloads |
+| Idle baseline | 91.21 | 7.68 | 1.046 | 6 overloads |
 | Storage | 83.83 | 9.92 | 0.966 | Feasible |
 
 Storage reduces this peak but conversion costs energy. An infeasible baseline blocks the entire ranking, even when alternatives pass. A successful command means the lab saved evidence. Check each policy state before drawing conclusions.
