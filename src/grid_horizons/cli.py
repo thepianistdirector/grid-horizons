@@ -38,6 +38,7 @@ def parser() -> argparse.ArgumentParser:
         description="Offline fictional feeder studies. Approximate model only; no real-grid advice.")
     result.add_argument("--version", action="version", version="Grid Horizons " + __version__)
     sub = result.add_subparsers(dest="command", required=True)
+    sub.add_parser("plan", help="Reconcile fictional demand forecasts offline. See plan --help.")
     sub.add_parser("lab", help="AC feeder studies, sensitivity campaigns and offline workbench; lab --help")
     example = sub.add_parser("example", help="write the editable original synthetic scenario")
     example.add_argument("--output", required=True, type=Path, help="new JSON file; existing files are never overwritten")
@@ -82,10 +83,24 @@ def main(argv: list[str] | None = None) -> int:
     if arguments and arguments[0] == "lab":
         from .lab import main as lab_main
         return lab_main(arguments[1:])
-    args = parser().parse_args(arguments)
+    planning = bool(arguments and arguments[0] == "plan")
+    args = None if planning else parser().parse_args(arguments)
     if sys.platform not in {"linux", "darwin"} or sys.implementation.name != "cpython" or sys.version_info[:2] < (3, 12):
-        emit({"state": "UNSUPPORTED_ENVIRONMENT", "required": "Linux or macOS with CPython 3.12+; packaged v1.0.0rc4 verification used Linux CPython 3.12.14"})
+        error = {
+            "state": "UNSUPPORTED_ENVIRONMENT",
+            "required": "Linux or macOS with CPython 3.12+; packaged v1.0.0rc4 verification used Linux CPython 3.12.14",
+            "platform": sys.platform,
+            "implementation": sys.implementation.name,
+            "python_version": ".".join(map(str, sys.version_info[:3])),
+        }
+        if planning and arguments[1:2] == ["mcp"]:
+            print(json.dumps(error), file=sys.stderr)
+        else:
+            emit(error)
         return 2
+    if planning:
+        from .planning_cli import main as planning_main
+        return planning_main(arguments[1:])
     from .coordinator import (StudyError, run_study, resume_study, reconcile_study,
                               verify_study, rerun_study)
     try:
