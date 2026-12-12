@@ -128,3 +128,32 @@ class TrajectoryExport(unittest.TestCase):
         self.assertEqual(self.invoke()['states']['baseline'], 'FAILED_SOLVER')
         self.assertEqual(len(self.rows('baseline-voltage.csv')), 1)
         self.assertEqual(len(self.rows('baseline-loading.csv')), 1)
+
+    def test_boolean_evidence_never_reaches_csv(self):
+        from grid_horizons import lab
+        run(self.scenario, self.study)
+        for name in ('summary.json', 'baseline.json'):
+            target = self.study / name
+            original = target.read_bytes()
+            data = lab.read(target)
+            row = data['policies'][0] if name == 'summary.json' else data['evaluation']
+            row['intervals'][0]['voltage_pu'][0] = True
+            for payload in (lab.data_bytes(data), original):
+                target.write_bytes(payload)
+                index = self.study / 'checksums.json'
+                hashes = lab.read(index)
+                hashes[name] = lab.sha(payload)
+                index.write_bytes(lab.data_bytes(hashes))
+                if payload != original:
+                    with self.subTest(name=name):
+                        self.invoke(2)
+                        self.assertFalse(self.destination.exists())
+
+    def test_case_collisions_refused_before_any_csv(self):
+        self.scenario['policies'][1]['id'] = 'BASELINE'
+        (self.study.parent / 'probe').touch()
+        if (self.study.parent / 'PROBE').exists():
+            self.skipTest('the source study itself cannot be created on this filesystem')
+        run(self.scenario, self.study)
+        self.invoke(2)
+        self.assertFalse(self.destination.exists())
