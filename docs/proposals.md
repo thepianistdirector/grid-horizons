@@ -45,3 +45,5 @@ python3 grid-horizons.py plan preview study.json return.json
 ```
 
 Expect `REPLAY_MATCH` on the matching build. Keep returned suggestions outside the packet. The local originator can preview against current inputs and reject a stale response. A copied packet and a rewritten manifest can agree with each other. Retain a trusted reference separately.
+
+[Use the read-only Python API and local MCP tools](planning-agents.md) to compare and preview the same inputs.

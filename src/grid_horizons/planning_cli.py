@@ -37,6 +37,7 @@ def main(argv):
         if name in ('compare', 'suggest'):
             command.add_argument('--site', required=True)
         command.add_argument('--output', type=Path, required=name == 'accept')
+    commands.add_parser('mcp', help='Serve read-only planning tools on standard input and output')
     export = commands.add_parser('export', help='Save portable results in a new directory')
     export.add_argument('input', type=Path)
     export.add_argument('--include-study', action='store_true', help='Also disclose both full fictional forecasts')
@@ -44,6 +45,9 @@ def main(argv):
     check = commands.add_parser('check-export', help='Check saved results and replay included inputs')
     check.add_argument('directory', type=Path)
     args = parser.parse_args(argv)
+    if args.action == 'mcp':
+        from .planning_mcp import serve
+        return serve()
     try:
         if args.action == 'export':
             emit(planning_exchange.export(load_json(args.input), args.output, include_study=args.include_study))
