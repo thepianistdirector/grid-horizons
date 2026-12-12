@@ -54,3 +54,21 @@ python3 grid-horizons.py lab verify winter-day
 ```
 
 Open `winter-day/report.html` at interval 1. Match the current ratio in the first branch to `intervals[1].branch_loading[0]` in the explanation. Compare the complex power residual with 1e-7 pu, the solver update with 1e-10 pu and the day energy residual with 1e-6 kWh. For a build date use `none` before commissioning and the project name on or after commissioning. A scenario digest uses canonical JSON, independent of indentation.
+
+## Present a decision offline
+
+Generate a local brief and open `brief.html` in a browser. The report works without scripts, an account or a server.
+
+```sh
+python3 grid-horizons.py plan report study.json --site data-center --output brief.html
+```
+
+Switch between Both forecasts, Utility and Consumer with the arrow keys. In the example only five calendars pass both forecasts. Read each row from 2028 to 2047. The last passing reinforcement year is 2034. Expand **Inspect all 61 calendars** and compare the costs and exclusions for 2034 and 2035. The premium and one-year comparison below the grid always cover both forecasts. Printing includes all three views.
+
+Try three challenges with separate copies of the original study.
+
+1. Change `assumptions.planned_year` to 2031. Compare DELAY with the original ADVANCE. The constraint year stays fixed.
+2. Change `assumptions.annual_budget_usd` to 1. No shared calendar passes. Check the order-year budget and network evidence separately.
+3. Change `assumptions.max_iterations` to 1. INCONCLUSIVE keeps the costs visible but withholds a preference. Restore the original solver settings and replay the same input to recover.
+
+The brief discloses site, forecast dates, input fingerprints, capital assumptions and constraint evidence. Use the [selective export](proposals.md#work-without-mcp) for a smaller disclosure. To challenge the choice, compare a [proposed change](proposals.md) or ask a [local agent](planning-agents.md) to preview it. Keep the source study and any returned proposal separate.

@@ -38,6 +38,10 @@ def main(argv):
             command.add_argument('--site', required=True)
         command.add_argument('--output', type=Path, required=name == 'accept')
     commands.add_parser('mcp', help='Serve read-only planning tools on standard input and output')
+    report = commands.add_parser('report', help='Write an offline two-forecast investment brief')
+    report.add_argument('input', type=Path)
+    report.add_argument('--site', required=True)
+    report.add_argument('--output', type=Path, required=True)
     export = commands.add_parser('export', help='Save portable results in a new directory')
     export.add_argument('input', type=Path)
     export.add_argument('--include-study', action='store_true', help='Also disclose both full fictional forecasts')
@@ -49,6 +53,13 @@ def main(argv):
         from .planning_mcp import serve
         return serve()
     try:
+        if args.action == 'report':
+            from .planning_report import render
+            html = render(load_json(args.input), args.site)
+            with args.output.open('x', encoding='utf-8') as stream:
+                stream.write(html)
+            emit(dict(state='EXPORTED', format='HTML'))
+            return 0
         if args.action == 'export':
             emit(planning_exchange.export(load_json(args.input), args.output, include_study=args.include_study))
             return 0
