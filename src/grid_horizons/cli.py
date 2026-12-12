@@ -84,7 +84,13 @@ def main(argv: list[str] | None = None) -> int:
         return lab_main(arguments[1:])
     args = parser().parse_args(arguments)
     if sys.platform not in {"linux", "darwin"} or sys.implementation.name != "cpython" or sys.version_info[:2] < (3, 12):
-        emit({"state": "UNSUPPORTED_ENVIRONMENT", "required": "Linux or macOS with CPython 3.12+; packaged v1.0.0rc4 verification used Linux CPython 3.12.14"})
+        emit({
+            "state": "UNSUPPORTED_ENVIRONMENT",
+            "required": "Linux or macOS with CPython 3.12+; packaged v1.0.0rc4 verification used Linux CPython 3.12.14",
+            "platform": sys.platform,
+            "implementation": sys.implementation.name,
+            "python_version": ".".join(map(str, sys.version_info[:3])),
+        })
         return 2
     from .coordinator import (StudyError, run_study, resume_study, reconcile_study,
                               verify_study, rerun_study)

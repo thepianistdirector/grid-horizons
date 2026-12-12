@@ -114,8 +114,17 @@ def main(argv):
     c=sub.add_parser('campaign');c.add_argument('spec',type=Path);c.add_argument('--output',type=Path,required=True)
     sub.add_parser('identity')
     a=p.parse_args(argv)
+    if sys.platform not in ('linux','darwin') or sys.implementation.name!='cpython' or sys.version_info[:2]<(3,12):
+        print(json.dumps(dict(
+            state='REJECTED',
+            error='supported environment: Linux or macOS CPython 3.12+',
+            recovery='Preserve existing evidence. Correct the input or use its original build, then choose a new output path.',
+            platform=sys.platform,
+            implementation=sys.implementation.name,
+            python_version='.'.join(map(str, sys.version_info[:3])),
+        ), indent=2, allow_nan=False))
+        return 2
     try:
-        if sys.platform not in ('linux','darwin') or sys.implementation.name!='cpython' or sys.version_info[:2]<(3,12): raise ValueError('supported environment: Linux or macOS CPython 3.12+')
         if a.command=='identity': result=identity()
         elif a.command=='example':
             s=ac.validate(ac.example(seed=a.seed,steps=a.steps));write(a.output,s);result=dict(state='EXAMPLE_WRITTEN',path=str(a.output))
