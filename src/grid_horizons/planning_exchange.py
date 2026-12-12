@@ -52,6 +52,8 @@ def render(study, *, include_study=False):
     files['README.md'] = ('\n'.join(text) + '\n').encode()
     manifest = dict(schema=SCHEMA, includes_study=include_study,
                     files={name: lab.sha(data) for name, data in files.items()})
+    if include_study:
+        manifest['identity'] = result['identity']
     files['manifest.json'] = lab.data_bytes(manifest)
     return files
 
@@ -71,11 +73,15 @@ def verify(directory):
     if index.is_symlink() or not index.is_file():
         raise ValueError('missing regular manifest.json')
     manifest = load_json(index)
-    object_fields(manifest, {'schema', 'includes_study', 'files'}, 'manifest')
+    object_fields(manifest, {'schema', 'includes_study', 'files'}, 'manifest', optional={'identity'})
     exact(manifest['schema'], SCHEMA, 'schema')
     full = manifest['includes_study']
     if type(full) is not bool:
         raise ValueError('invalid includes_study')
+    if full and manifest.get('identity') != lab.identity():
+        raise ValueError('different build or runtime, or missing identity. Use the original build.')
+    if not full and 'identity' in manifest:
+        raise ValueError('unexpected build identity in aggregate packet')
     names = RESULTS | ({'study.json'} if full else set())
     object_fields(manifest['files'], names, 'manifest.files')
     actual = {p.name for p in directory.iterdir()}
