@@ -50,3 +50,4 @@ python3 -m unittest discover -s tools -p "test_*.py" -v
 - Write a failing test or acceptance check first, then make the smallest change that turns it green.
 - Update `PROGRESS.md` when milestones or delivered capabilities advance, and record owner-only decisions in `BLOCKERS.md`.
 - Every PR must pass CI and cross-family review before merge.
+- Before spending a review round, run the [read-only preflight](docs/review-bound.md) from current trusted `main`. Require exit 0 and `PREFLIGHT_OK` for the exact head, author and reviewers. Stop on missing model support, receipt access, a stale run or an unavailable consumer.
