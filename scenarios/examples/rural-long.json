@@ -1,0 +1,17 @@
+{
+  "schema": "grid-horizons.ac-scenario/v2",
+  "model": "balanced-radial-pq/v2",
+  "name": "Synthetic rural-long",
+  "provenance": {"kind": "ORIGINAL_SYNTHETIC", "license": "AGPL-3.0-only", "generator": "rural-long/v1", "seed": 31},
+  "base_kva": 100,
+  "base_kv": 12.47,
+  "dt_hours": [4, 4, 4, 4, 4, 4],
+  "branches": [{"parent": 0, "child": 1, "r_pu": 0.04, "x_pu": 0.005, "current_limit_pu": 1}, {"parent": 1, "child": 2, "r_pu": 0.04, "x_pu": 0.005, "current_limit_pu": 1}, {"parent": 2, "child": 3, "r_pu": 0.04, "x_pu": 0.005, "current_limit_pu": 1}, {"parent": 3, "child": 4, "r_pu": 0.04, "x_pu": 0.005, "current_limit_pu": 1}],
+  "load_kw": [[0, 4, 5, 4, 5], [0, 7, 9, 7, 7], [0, 9, 11, 9, 11], [0, 8, 8, 10, 8], [0, 16, 14, 14, 14], [0, 8, 8, 7, 8]],
+  "reactive_kvar": [[0.0, 1.0, 1.25, 1.0, 1.25], [0.0, 1.75, 2.25, 1.75, 1.75], [0.0, 2.25, 2.75, 2.25, 2.75], [0.0, 2.0, 2.0, 2.5, 2.0], [0.0, 4.0, 3.5, 3.5, 3.5], [0.0, 2.0, 2.0, 1.75, 2.0]],
+  "solar_kw": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 12], [0, 0, 0, 0, 6], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]],
+  "voltage_limits_pu": [0.95, 1.05],
+  "solver": {"tolerance": 1e-10, "max_iterations": 100},
+  "storage": {"node": 4, "capacity_kwh": 80, "initial_kwh": 40, "power_kw": 20, "eta_charge": 0.95, "eta_discharge": 0.95},
+  "policies": [{"id": "baseline", "dispatch_kw": [0, 0, 0, 0, 0, 0], "tap": [0, 0, 0, 0, 0, 0]}]
+}
